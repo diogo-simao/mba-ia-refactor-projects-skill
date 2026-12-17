@@ -1,0 +1,2028 @@
+[
+ {
+  "request": "GET /",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": {
+   "message": "Task Manager API",
+   "version": "1.0"
+  }
+ },
+ {
+  "request": "GET /health",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": {
+   "status": "ok",
+   "timestamp": "<data-hora>"
+  }
+ },
+ {
+  "request": "GET /tasks",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": [
+   {
+    "category_id": 1,
+    "category_name": "Backend",
+    "created_at": "<data-hora>",
+    "description": "Adicionar autenticação real com JWT",
+    "due_date": "<data-hora>",
+    "id": 1,
+    "overdue": true,
+    "priority": 1,
+    "status": "pending",
+    "tags": [],
+    "title": "Implementar autenticação JWT",
+    "updated_at": "<data-hora>",
+    "user_id": 1,
+    "user_name": "João Silva"
+   },
+   {
+    "category_id": 2,
+    "category_name": "Frontend",
+    "created_at": "<data-hora>",
+    "description": "Tela de login responsiva",
+    "due_date": "<data-hora>",
+    "id": 2,
+    "overdue": false,
+    "priority": 2,
+    "status": "in_progress",
+    "tags": [],
+    "title": "Criar tela de login",
+    "updated_at": "<data-hora>",
+    "user_id": 2,
+    "user_name": "Maria Santos"
+   },
+   {
+    "category_id": 3,
+    "category_name": "DevOps",
+    "created_at": "<data-hora>",
+    "description": "Pipeline com GitHub Actions",
+    "due_date": null,
+    "id": 3,
+    "overdue": false,
+    "priority": 2,
+    "status": "done",
+    "tags": [
+     "devops",
+     "ci",
+     "github"
+    ],
+    "title": "Configurar CI/CD",
+    "updated_at": "<data-hora>",
+    "user_id": 3,
+    "user_name": "Pedro Oliveira"
+   },
+   {
+    "category_id": 4,
+    "category_name": "Bug",
+    "created_at": "<data-hora>",
+    "description": "Filtro não funciona com caracteres especiais",
+    "due_date": "<data-hora>",
+    "id": 4,
+    "overdue": true,
+    "priority": 1,
+    "status": "pending",
+    "tags": [],
+    "title": "Corrigir bug no filtro de busca",
+    "updated_at": "<data-hora>",
+    "user_id": 1,
+    "user_name": "João Silva"
+   },
+   {
+    "category_id": 1,
+    "category_name": "Backend",
+    "created_at": "<data-hora>",
+    "description": "Endpoints retornam todos os registros",
+    "due_date": "<data-hora>",
+    "id": 5,
+    "overdue": false,
+    "priority": 3,
+    "status": "pending",
+    "tags": [],
+    "title": "Adicionar paginação na API",
+    "updated_at": "<data-hora>",
+    "user_id": 1,
+    "user_name": "João Silva"
+   },
+   {
+    "category_id": 1,
+    "category_name": "Backend",
+    "created_at": "<data-hora>",
+    "description": "Cobertura mínima de 80%",
+    "due_date": null,
+    "id": 6,
+    "overdue": false,
+    "priority": 2,
+    "status": "pending",
+    "tags": [],
+    "title": "Escrever testes unitários",
+    "updated_at": "<data-hora>",
+    "user_id": 2,
+    "user_name": "Maria Santos"
+   },
+   {
+    "category_id": 1,
+    "category_name": "Backend",
+    "created_at": "<data-hora>",
+    "description": "Gerar documentação automática",
+    "due_date": null,
+    "id": 7,
+    "overdue": false,
+    "priority": 4,
+    "status": "cancelled",
+    "tags": [],
+    "title": "Documentar API com Swagger",
+    "updated_at": "<data-hora>",
+    "user_id": 3,
+    "user_name": "Pedro Oliveira"
+   },
+   {
+    "category_id": 1,
+    "category_name": "Backend",
+    "created_at": "<data-hora>",
+    "description": "Melhorar organização dos models",
+    "due_date": null,
+    "id": 8,
+    "overdue": false,
+    "priority": 3,
+    "status": "in_progress",
+    "tags": [
+     "refactor",
+     "tech-debt"
+    ],
+    "title": "Refatorar models",
+    "updated_at": "<data-hora>",
+    "user_id": 2,
+    "user_name": "Maria Santos"
+   },
+   {
+    "category_id": 3,
+    "category_name": "DevOps",
+    "created_at": "<data-hora>",
+    "description": "Prometheus + Grafana",
+    "due_date": "<data-hora>",
+    "id": 9,
+    "overdue": false,
+    "priority": 4,
+    "status": "pending",
+    "tags": [],
+    "title": "Configurar monitoramento",
+    "updated_at": "<data-hora>",
+    "user_id": 3,
+    "user_name": "Pedro Oliveira"
+   },
+   {
+    "category_id": 1,
+    "category_name": "Backend",
+    "created_at": "<data-hora>",
+    "description": "Usar marshmallow ou pydantic",
+    "due_date": null,
+    "id": 10,
+    "overdue": false,
+    "priority": 3,
+    "status": "pending",
+    "tags": [
+     "improvement",
+     "validation"
+    ],
+    "title": "Melhorar validações de input",
+    "updated_at": "<data-hora>",
+    "user_id": 1,
+    "user_name": "João Silva"
+   }
+  ]
+ },
+ {
+  "request": "GET /tasks/1",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": {
+   "category_id": 1,
+   "created_at": "<data-hora>",
+   "description": "Adicionar autenticação real com JWT",
+   "due_date": "<data-hora>",
+   "id": 1,
+   "overdue": true,
+   "priority": 1,
+   "status": "pending",
+   "tags": [],
+   "title": "Implementar autenticação JWT",
+   "updated_at": "<data-hora>",
+   "user_id": 1
+  }
+ },
+ {
+  "request": "GET /tasks/999",
+  "admin": false,
+  "body": null,
+  "status": 404,
+  "response": {
+   "error": "Task não encontrada"
+  }
+ },
+ {
+  "request": "GET /tasks/search?q=bug",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": [
+   {
+    "category_id": 4,
+    "created_at": "<data-hora>",
+    "description": "Filtro não funciona com caracteres especiais",
+    "due_date": "<data-hora>",
+    "id": 4,
+    "priority": 1,
+    "status": "pending",
+    "tags": [],
+    "title": "Corrigir bug no filtro de busca",
+    "updated_at": "<data-hora>",
+    "user_id": 1
+   }
+  ]
+ },
+ {
+  "request": "GET /tasks/search?status=pending&priority=1&user_id=1",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": [
+   {
+    "category_id": 1,
+    "created_at": "<data-hora>",
+    "description": "Adicionar autenticação real com JWT",
+    "due_date": "<data-hora>",
+    "id": 1,
+    "priority": 1,
+    "status": "pending",
+    "tags": [],
+    "title": "Implementar autenticação JWT",
+    "updated_at": "<data-hora>",
+    "user_id": 1
+   },
+   {
+    "category_id": 4,
+    "created_at": "<data-hora>",
+    "description": "Filtro não funciona com caracteres especiais",
+    "due_date": "<data-hora>",
+    "id": 4,
+    "priority": 1,
+    "status": "pending",
+    "tags": [],
+    "title": "Corrigir bug no filtro de busca",
+    "updated_at": "<data-hora>",
+    "user_id": 1
+   }
+  ]
+ },
+ {
+  "request": "GET /tasks/search",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": [
+   {
+    "category_id": 1,
+    "created_at": "<data-hora>",
+    "description": "Adicionar autenticação real com JWT",
+    "due_date": "<data-hora>",
+    "id": 1,
+    "priority": 1,
+    "status": "pending",
+    "tags": [],
+    "title": "Implementar autenticação JWT",
+    "updated_at": "<data-hora>",
+    "user_id": 1
+   },
+   {
+    "category_id": 2,
+    "created_at": "<data-hora>",
+    "description": "Tela de login responsiva",
+    "due_date": "<data-hora>",
+    "id": 2,
+    "priority": 2,
+    "status": "in_progress",
+    "tags": [],
+    "title": "Criar tela de login",
+    "updated_at": "<data-hora>",
+    "user_id": 2
+   },
+   {
+    "category_id": 3,
+    "created_at": "<data-hora>",
+    "description": "Pipeline com GitHub Actions",
+    "due_date": null,
+    "id": 3,
+    "priority": 2,
+    "status": "done",
+    "tags": [
+     "devops",
+     "ci",
+     "github"
+    ],
+    "title": "Configurar CI/CD",
+    "updated_at": "<data-hora>",
+    "user_id": 3
+   },
+   {
+    "category_id": 4,
+    "created_at": "<data-hora>",
+    "description": "Filtro não funciona com caracteres especiais",
+    "due_date": "<data-hora>",
+    "id": 4,
+    "priority": 1,
+    "status": "pending",
+    "tags": [],
+    "title": "Corrigir bug no filtro de busca",
+    "updated_at": "<data-hora>",
+    "user_id": 1
+   },
+   {
+    "category_id": 1,
+    "created_at": "<data-hora>",
+    "description": "Endpoints retornam todos os registros",
+    "due_date": "<data-hora>",
+    "id": 5,
+    "priority": 3,
+    "status": "pending",
+    "tags": [],
+    "title": "Adicionar paginação na API",
+    "updated_at": "<data-hora>",
+    "user_id": 1
+   },
+   {
+    "category_id": 1,
+    "created_at": "<data-hora>",
+    "description": "Cobertura mínima de 80%",
+    "due_date": null,
+    "id": 6,
+    "priority": 2,
+    "status": "pending",
+    "tags": [],
+    "title": "Escrever testes unitários",
+    "updated_at": "<data-hora>",
+    "user_id": 2
+   },
+   {
+    "category_id": 1,
+    "created_at": "<data-hora>",
+    "description": "Gerar documentação automática",
+    "due_date": null,
+    "id": 7,
+    "priority": 4,
+    "status": "cancelled",
+    "tags": [],
+    "title": "Documentar API com Swagger",
+    "updated_at": "<data-hora>",
+    "user_id": 3
+   },
+   {
+    "category_id": 1,
+    "created_at": "<data-hora>",
+    "description": "Melhorar organização dos models",
+    "due_date": null,
+    "id": 8,
+    "priority": 3,
+    "status": "in_progress",
+    "tags": [
+     "refactor",
+     "tech-debt"
+    ],
+    "title": "Refatorar models",
+    "updated_at": "<data-hora>",
+    "user_id": 2
+   },
+   {
+    "category_id": 3,
+    "created_at": "<data-hora>",
+    "description": "Prometheus + Grafana",
+    "due_date": "<data-hora>",
+    "id": 9,
+    "priority": 4,
+    "status": "pending",
+    "tags": [],
+    "title": "Configurar monitoramento",
+    "updated_at": "<data-hora>",
+    "user_id": 3
+   },
+   {
+    "category_id": 1,
+    "created_at": "<data-hora>",
+    "description": "Usar marshmallow ou pydantic",
+    "due_date": null,
+    "id": 10,
+    "priority": 3,
+    "status": "pending",
+    "tags": [
+     "improvement",
+     "validation"
+    ],
+    "title": "Melhorar validações de input",
+    "updated_at": "<data-hora>",
+    "user_id": 1
+   }
+  ]
+ },
+ {
+  "request": "GET /tasks/search?priority=abc",
+  "admin": false,
+  "body": null,
+  "status": 500,
+  "response": "<!doctype html>\n<html lang=en>\n  <head>\n    <title>ValueError: invalid literal for int() with base 10: &#39;abc&#39;\n // Werkzeug Debugger</title>\n    <link rel=\"stylesheet\" href=\"?__debugger__=yes&amp;cmd=resource&amp;f=style.css\">\n    <link rel=\"shortcut icon\"\n        href=\"?__debugger__=yes&amp;cmd=resource&amp;f=console.png\">\n    <script src=\"?__debugger__=yes&amp;cmd=resource&amp;f=debugger.js\"></script>\n    <script>\n      var CONSOLE_MODE = false,\n          EVALEX = true,\n          EVALEX_TRUSTED = false,\n          SECRET = \"IBSyQ69wuJsKeWXPms7U\";\n    </script>\n  </head>\n  <body style=\"background-color: #fff\">\n    <div class=\"debugger\">\n<h1>ValueError</h1>\n<div class=\"detail\">\n  <p class=\"errormsg\">ValueError: invalid literal for int() with base 10: &#39;abc&#39;\n</p>\n</div>\n<h2 class=\"traceback\">Traceback <em>(most recent call last)</em></h2>\n<div class=\"traceback\">\n  <h3></h3>\n  <ul><li><div class=\"frame\" id=\"frame-137358828790128\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.12/site-packages/flask/app.py\"</cite>,\n      line <em class=\"line\">1478</em>,\n      in <code class=\"function\">__call__</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">    </span>def __call__(self, environ: dict, start_response: t.Callable) -&gt; t.Any:</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>&#34;&#34;&#34;The WSGI server calls the Flask application object as the</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>WSGI application. This calls :meth:`wsgi_app`, which can be</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>wrapped to apply middleware.</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>&#34;&#34;&#34;</pre>\n<pre class=\"line current\"><span class=\"ws\">        </span>return self.wsgi_app(environ, start_response)\n<span class=\"ws\">        </span>       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-137358828790848\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.12/site-packages/flask/app.py\"</cite>,\n      line <em class=\"line\">1458</em>,\n      in <code class=\"function\">wsgi_app</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">            </span>try:</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>ctx.push()</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>response = self.full_dispatch_request()</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>except Exception as e:</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>error = e</pre>\n<pre class=\"line current\"><span class=\"ws\">                </span>response = self.handle_exception(e)\n<span class=\"ws\">                </span>           ^^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>except:  # noqa: B001</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>error = sys.exc_info()[1]</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>raise</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>return response(environ, start_response)</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>finally:</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-137358828790992\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.12/site-packages/flask_cors/extension.py\"</cite>,\n      line <em class=\"line\">176</em>,\n      in <code class=\"function\">wrapped_function</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">        </span># Wrap exception handlers with cross_origin</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span># These error handlers will still respect the behavior of the route</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>if options.get(&#39;intercept_exceptions&#39;, True):</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>def _after_request_decorator(f):</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>def wrapped_function(*args, **kwargs):</pre>\n<pre class=\"line current\"><span class=\"ws\">                    </span>return cors_after_request(app.make_response(f(*args, **kwargs)))\n<span class=\"ws\">                    </span>                                            ^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>return wrapped_function</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>if hasattr(app, &#39;handle_exception&#39;):</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>app.handle_exception = _after_request_decorator(</pre>\n<pre class=\"line after\"><span class=\"ws\">                    </span>app.handle_exception)</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-137358828791568\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.12/site-packages/flask/app.py\"</cite>,\n      line <em class=\"line\">1455</em>,\n      in <code class=\"function\">wsgi_app</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">        </span>ctx = self.request_context(environ)</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>error: BaseException | None = None</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>try:</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>try:</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>ctx.push()</pre>\n<pre class=\"line current\"><span class=\"ws\">                </span>response = self.full_dispatch_request()\n<span class=\"ws\">                </span>           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>except Exception as e:</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>error = e</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>response = self.handle_exception(e)</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>except:  # noqa: B001</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>error = sys.exc_info()[1]</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-137358828791712\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.12/site-packages/flask/app.py\"</cite>,\n      line <em class=\"line\">869</em>,\n      in <code class=\"function\">full_dispatch_request</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">            </span>request_started.send(self, _async_wrapper=self.ensure_sync)</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>rv = self.preprocess_request()</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>if rv is None:</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>rv = self.dispatch_request()</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>except Exception as e:</pre>\n<pre class=\"line current\"><span class=\"ws\">            </span>rv = self.handle_user_exception(e)\n<span class=\"ws\">            </span>     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>return self.finalize_request(rv)</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">    </span>def finalize_request(</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>self,</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>rv: ft.ResponseReturnValue | HTTPException,</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-137358828791856\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.12/site-packages/flask_cors/extension.py\"</cite>,\n      line <em class=\"line\">176</em>,\n      in <code class=\"function\">wrapped_function</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">        </span># Wrap exception handlers with cross_origin</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span># These error handlers will still respect the behavior of the route</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>if options.get(&#39;intercept_exceptions&#39;, True):</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>def _after_request_decorator(f):</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>def wrapped_function(*args, **kwargs):</pre>\n<pre class=\"line current\"><span class=\"ws\">                    </span>return cors_after_request(app.make_response(f(*args, **kwargs)))\n<span class=\"ws\">                    </span>                                            ^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>return wrapped_function</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>if hasattr(app, &#39;handle_exception&#39;):</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>app.handle_exception = _after_request_decorator(</pre>\n<pre class=\"line after\"><span class=\"ws\">                    </span>app.handle_exception)</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-137358828792000\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.12/site-packages/flask/app.py\"</cite>,\n      line <em class=\"line\">867</em>,\n      in <code class=\"function\">full_dispatch_request</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>try:</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>request_started.send(self, _async_wrapper=self.ensure_sync)</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>rv = self.preprocess_request()</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>if rv is None:</pre>\n<pre class=\"line current\"><span class=\"ws\">                </span>rv = self.dispatch_request()\n<span class=\"ws\">                </span>     ^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>except Exception as e:</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>rv = self.handle_user_exception(e)</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>return self.finalize_request(rv)</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">    </span>def finalize_request(</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-137358828792144\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.12/site-packages/flask/app.py\"</cite>,\n      line <em class=\"line\">852</em>,\n      in <code class=\"function\">dispatch_request</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">            </span>and req.method == &#34;OPTIONS&#34;</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>):</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>return self.make_default_options_response()</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span># otherwise dispatch to the handler for that endpoint</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>view_args: dict[str, t.Any] = req.view_args  # type: ignore[assignment]</pre>\n<pre class=\"line current\"><span class=\"ws\">        </span>return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)\n<span class=\"ws\">        </span>       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">    </span>def full_dispatch_request(self) -&gt; Response:</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>&#34;&#34;&#34;Dispatches the request and on top of that performs request</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>pre and postprocessing as well as HTTP exception catching and</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>error handling.</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-137358828792288\">\n  <h4>File <cite class=\"filename\">\"/app/routes/task_routes.py\"</cite>,\n      line <em class=\"line\">261</em>,\n      in <code class=\"function\">search_tasks</code></h4>\n  <div class=\"source \"><pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">    </span>if status:</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>tasks = tasks.filter(Task.status == status)</pre>\n<pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">    </span>if priority:</pre>\n<pre class=\"line current\"><span class=\"ws\">        </span>tasks = tasks.filter(Task.priority == int(priority))\n<span class=\"ws\">        </span>                                      ^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">    </span>if user_id:</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>tasks = tasks.filter(Task.user_id == int(user_id))</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">    </span>results = tasks.all()</pre></div>\n</div>\n</ul>\n  <blockquote>ValueError: invalid literal for int() with base 10: &#39;abc&#39;\n</blockquote>\n</div>\n\n<div class=\"plain\">\n    <p>\n      This is the Copy/Paste friendly version of the traceback.\n    </p>\n    <textarea cols=\"50\" rows=\"10\" name=\"code\" readonly>Traceback (most recent call last):\n  File &#34;/usr/local/lib/python3.12/site-packages/flask/app.py&#34;, line 1478, in __call__\n    return self.wsgi_app(environ, start_response)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.12/site-packages/flask/app.py&#34;, line 1458, in wsgi_app\n    response = self.handle_exception(e)\n               ^^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.12/site-packages/flask_cors/extension.py&#34;, line 176, in wrapped_function\n    return cors_after_request(app.make_response(f(*args, **kwargs)))\n                                                ^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.12/site-packages/flask/app.py&#34;, line 1455, in wsgi_app\n    response = self.full_dispatch_request()\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.12/site-packages/flask/app.py&#34;, line 869, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.12/site-packages/flask_cors/extension.py&#34;, line 176, in wrapped_function\n    return cors_after_request(app.make_response(f(*args, **kwargs)))\n                                                ^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.12/site-packages/flask/app.py&#34;, line 867, in full_dispatch_request\n    rv = self.dispatch_request()\n         ^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.12/site-packages/flask/app.py&#34;, line 852, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/app/routes/task_routes.py&#34;, line 261, in search_tasks\n    tasks = tasks.filter(Task.priority == int(priority))\n                                          ^^^^^^^^^^^^^^\nValueError: invalid literal for int() with base 10: &#39;abc&#39;\n</textarea>\n</div>\n<div class=\"explanation\">\n  The debugger caught an exception in your WSGI application.  You can now\n  look at the traceback which led to the error.  <span class=\"nojavascript\">\n  If you enable JavaScript you can also use additional features such as code\n  execution (if the evalex feature is enabled), automatic pasting of the\n  exceptions and much more.</span>\n</div>\n      <div class=\"footer\">\n        Brought to you by <strong class=\"arthur\">DON'T PANIC</strong>, your\n        friendly Werkzeug powered traceback interpreter.\n      </div>\n    </div>\n\n    <div class=\"pin-prompt\">\n      <div class=\"inner\">\n        <h3>Console Locked</h3>\n        <p>\n          The console is locked and needs to be unlocked by entering the PIN.\n          You can find the PIN printed out on the standard output of your\n          shell that runs the server.\n        <form>\n          <p>PIN:\n            <input type=text name=pin size=14>\n            <input type=submit name=btn value=\"Confirm Pin\">\n        </form>\n      </div>\n    </div>\n  </body>\n</html>\n\n<!--\n\nTraceback (most recent call last):\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1478, in __call__\n    return self.wsgi_app(environ, start_response)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1458, in wsgi_app\n    response = self.handle_exception(e)\n               ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask_cors/extension.py\", line 176, in wrapped_function\n    return cors_after_request(app.make_response(f(*args, **kwargs)))\n                                                ^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1455, in wsgi_app\n    response = self.full_dispatch_request()\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 869, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask_cors/extension.py\", line 176, in wrapped_function\n    return cors_after_request(app.make_response(f(*args, **kwargs)))\n                                                ^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 867, in full_dispatch_request\n    rv = self.dispatch_request()\n         ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 852, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/routes/task_routes.py\", line 261, in search_tasks\n    tasks = tasks.filter(Task.priority == int(priority))\n                                          ^^^^^^^^^^^^^^\nValueError: invalid literal for int() with base 10: 'abc'\n\n\n-->\n"
+ },
+ {
+  "request": "GET /tasks/stats",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": {
+   "cancelled": 1,
+   "completion_rate": 10.0,
+   "done": 1,
+   "in_progress": 2,
+   "overdue": 2,
+   "pending": 6,
+   "total": 10
+  }
+ },
+ {
+  "request": "POST /tasks",
+  "admin": false,
+  "body": {
+   "title": "Task de teste",
+   "description": "x",
+   "priority": 2,
+   "user_id": 1,
+   "category_id": 1,
+   "due_date": "2020-01-31",
+   "tags": [
+    "a",
+    "b"
+   ]
+  },
+  "status": 201,
+  "response": {
+   "category_id": 1,
+   "created_at": "<data-hora>",
+   "description": "x",
+   "due_date": "<data-hora>",
+   "id": 11,
+   "priority": 2,
+   "status": "pending",
+   "tags": [
+    "a",
+    "b"
+   ],
+   "title": "Task de teste",
+   "updated_at": "<data-hora>",
+   "user_id": 1
+  }
+ },
+ {
+  "request": "POST /tasks",
+  "admin": false,
+  "body": {
+   "title": "Mínima"
+  },
+  "status": 201,
+  "response": {
+   "category_id": null,
+   "created_at": "<data-hora>",
+   "description": "",
+   "due_date": null,
+   "id": 12,
+   "priority": 3,
+   "status": "pending",
+   "tags": [],
+   "title": "Mínima",
+   "updated_at": "<data-hora>",
+   "user_id": null
+  }
+ },
+ {
+  "request": "POST /tasks",
+  "admin": false,
+  "body": {
+   "title": "Tag texto",
+   "tags": "x,y"
+  },
+  "status": 201,
+  "response": {
+   "category_id": null,
+   "created_at": "<data-hora>",
+   "description": "",
+   "due_date": null,
+   "id": 13,
+   "priority": 3,
+   "status": "pending",
+   "tags": [
+    "x",
+    "y"
+   ],
+   "title": "Tag texto",
+   "updated_at": "<data-hora>",
+   "user_id": null
+  }
+ },
+ {
+  "request": "POST /tasks",
+  "admin": false,
+  "body": {},
+  "status": 400,
+  "response": {
+   "error": "Dados inválidos"
+  }
+ },
+ {
+  "request": "POST /tasks",
+  "admin": false,
+  "body": {
+   "description": "x"
+  },
+  "status": 400,
+  "response": {
+   "error": "Título é obrigatório"
+  }
+ },
+ {
+  "request": "POST /tasks",
+  "admin": false,
+  "body": {
+   "title": "ab"
+  },
+  "status": 400,
+  "response": {
+   "error": "Título muito curto"
+  }
+ },
+ {
+  "request": "POST /tasks",
+  "admin": false,
+  "body": {
+   "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "status": 400,
+  "response": {
+   "error": "Título muito longo"
+  }
+ },
+ {
+  "request": "POST /tasks",
+  "admin": false,
+  "body": {
+   "title": "Task de teste",
+   "description": "x",
+   "priority": 2,
+   "user_id": 1,
+   "category_id": 1,
+   "due_date": "2020-01-31",
+   "tags": [
+    "a",
+    "b"
+   ],
+   "status": "x"
+  },
+  "status": 400,
+  "response": {
+   "error": "Status inválido"
+  }
+ },
+ {
+  "request": "POST /tasks",
+  "admin": false,
+  "body": {
+   "title": "Task de teste",
+   "description": "x",
+   "priority": 9,
+   "user_id": 1,
+   "category_id": 1,
+   "due_date": "2020-01-31",
+   "tags": [
+    "a",
+    "b"
+   ]
+  },
+  "status": 400,
+  "response": {
+   "error": "Prioridade deve ser entre 1 e 5"
+  }
+ },
+ {
+  "request": "POST /tasks",
+  "admin": false,
+  "body": {
+   "title": "Task de teste",
+   "description": "x",
+   "priority": "alta",
+   "user_id": 1,
+   "category_id": 1,
+   "due_date": "2020-01-31",
+   "tags": [
+    "a",
+    "b"
+   ]
+  },
+  "status": 500,
+  "response": "<!doctype html>\n<html lang=en>\n  <head>\n    <title>TypeError: &#39;&lt;&#39; not supported between instances of &#39;str&#39; and &#39;int&#39;\n // Werkzeug Debugger</title>\n    <link rel=\"stylesheet\" href=\"?__debugger__=yes&amp;cmd=resource&amp;f=style.css\">\n    <link rel=\"shortcut icon\"\n        href=\"?__debugger__=yes&amp;cmd=resource&amp;f=console.png\">\n    <script src=\"?__debugger__=yes&amp;cmd=resource&amp;f=debugger.js\"></script>\n    <script>\n      var CONSOLE_MODE = false,\n          EVALEX = true,\n          EVALEX_TRUSTED = false,\n          SECRET = \"IBSyQ69wuJsKeWXPms7U\";\n    </script>\n  </head>\n  <body style=\"background-color: #fff\">\n    <div class=\"debugger\">\n<h1>TypeError</h1>\n<div class=\"detail\">\n  <p class=\"errormsg\">TypeError: &#39;&lt;&#39; not supported between instances of &#39;str&#39; and &#39;int&#39;\n</p>\n</div>\n<h2 class=\"traceback\">Traceback <em>(most recent call last)</em></h2>\n<div class=\"traceback\">\n  <h3></h3>\n  <ul><li><div class=\"frame\" id=\"frame-137358828797760\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.12/site-packages/flask/app.py\"</cite>,\n      line <em class=\"line\">1478</em>,\n      in <code class=\"function\">__call__</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">    </span>def __call__(self, environ: dict, start_response: t.Callable) -&gt; t.Any:</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>&#34;&#34;&#34;The WSGI server calls the Flask application object as the</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>WSGI application. This calls :meth:`wsgi_app`, which can be</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>wrapped to apply middleware.</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>&#34;&#34;&#34;</pre>\n<pre class=\"line current\"><span class=\"ws\">        </span>return self.wsgi_app(environ, start_response)\n<span class=\"ws\">        </span>       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-137358828797184\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.12/site-packages/flask/app.py\"</cite>,\n      line <em class=\"line\">1458</em>,\n      in <code class=\"function\">wsgi_app</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">            </span>try:</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>ctx.push()</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>response = self.full_dispatch_request()</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>except Exception as e:</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>error = e</pre>\n<pre class=\"line current\"><span class=\"ws\">                </span>response = self.handle_exception(e)\n<span class=\"ws\">                </span>           ^^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>except:  # noqa: B001</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>error = sys.exc_info()[1]</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>raise</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>return response(environ, start_response)</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>finally:</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-137358828797328\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.12/site-packages/flask_cors/extension.py\"</cite>,\n      line <em class=\"line\">176</em>,\n      in <code class=\"function\">wrapped_function</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">        </span># Wrap exception handlers with cross_origin</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span># These error handlers will still respect the behavior of the route</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>if options.get(&#39;intercept_exceptions&#39;, True):</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>def _after_request_decorator(f):</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>def wrapped_function(*args, **kwargs):</pre>\n<pre class=\"line current\"><span class=\"ws\">                    </span>return cors_after_request(app.make_response(f(*args, **kwargs)))\n<span class=\"ws\">                    </span>                                            ^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>return wrapped_function</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>if hasattr(app, &#39;handle_exception&#39;):</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>app.handle_exception = _after_request_decorator(</pre>\n<pre class=\"line after\"><span class=\"ws\">                    </span>app.handle_exception)</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-137358828797616\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.12/site-packages/flask/app.py\"</cite>,\n      line <em class=\"line\">1455</em>,\n      in <code class=\"function\">wsgi_app</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">        </span>ctx = self.request_context(environ)</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>error: BaseException | None = None</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>try:</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>try:</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>ctx.push()</pre>\n<pre class=\"line current\"><span class=\"ws\">                </span>response = self.full_dispatch_request()\n<span class=\"ws\">                </span>           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>except Exception as e:</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>error = e</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>response = self.handle_exception(e)</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>except:  # noqa: B001</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>error = sys.exc_info()[1]</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-137358828797472\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.12/site-packages/flask/app.py\"</cite>,\n      line <em class=\"line\">869</em>,\n      in <code class=\"function\">full_dispatch_request</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">            </span>request_started.send(self, _async_wrapper=self.ensure_sync)</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>rv = self.preprocess_request()</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>if rv is None:</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>rv = self.dispatch_request()</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>except Exception as e:</pre>\n<pre class=\"line current\"><span class=\"ws\">            </span>rv = self.handle_user_exception(e)\n<span class=\"ws\">            </span>     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>return self.finalize_request(rv)</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">    </span>def finalize_request(</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>self,</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>rv: ft.ResponseReturnValue | HTTPException,</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-137358810988608\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.12/site-packages/flask_cors/extension.py\"</cite>,\n      line <em class=\"line\">176</em>,\n      in <code class=\"function\">wrapped_function</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">        </span># Wrap exception handlers with cross_origin</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span># These error handlers will still respect the behavior of the route</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>if options.get(&#39;intercept_exceptions&#39;, True):</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>def _after_request_decorator(f):</pre>\n<pre class=\"line before\"><span class=\"ws\">                </span>def wrapped_function(*args, **kwargs):</pre>\n<pre class=\"line current\"><span class=\"ws\">                    </span>return cors_after_request(app.make_response(f(*args, **kwargs)))\n<span class=\"ws\">                    </span>                                            ^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>return wrapped_function</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>if hasattr(app, &#39;handle_exception&#39;):</pre>\n<pre class=\"line after\"><span class=\"ws\">                </span>app.handle_exception = _after_request_decorator(</pre>\n<pre class=\"line after\"><span class=\"ws\">                    </span>app.handle_exception)</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-137358810988752\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.12/site-packages/flask/app.py\"</cite>,\n      line <em class=\"line\">867</em>,\n      in <code class=\"function\">full_dispatch_request</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>try:</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>request_started.send(self, _async_wrapper=self.ensure_sync)</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>rv = self.preprocess_request()</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>if rv is None:</pre>\n<pre class=\"line current\"><span class=\"ws\">                </span>rv = self.dispatch_request()\n<span class=\"ws\">                </span>     ^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>except Exception as e:</pre>\n<pre class=\"line after\"><span class=\"ws\">            </span>rv = self.handle_user_exception(e)</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>return self.finalize_request(rv)</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">    </span>def finalize_request(</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-137358810988896\">\n  <h4>File <cite class=\"filename\">\"/usr/local/lib/python3.12/site-packages/flask/app.py\"</cite>,\n      line <em class=\"line\">852</em>,\n      in <code class=\"function\">dispatch_request</code></h4>\n  <div class=\"source library\"><pre class=\"line before\"><span class=\"ws\">            </span>and req.method == &#34;OPTIONS&#34;</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>):</pre>\n<pre class=\"line before\"><span class=\"ws\">            </span>return self.make_default_options_response()</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span># otherwise dispatch to the handler for that endpoint</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>view_args: dict[str, t.Any] = req.view_args  # type: ignore[assignment]</pre>\n<pre class=\"line current\"><span class=\"ws\">        </span>return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)\n<span class=\"ws\">        </span>       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">    </span>def full_dispatch_request(self) -&gt; Response:</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>&#34;&#34;&#34;Dispatches the request and on top of that performs request</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>pre and postprocessing as well as HTTP exception catching and</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>error handling.</pre></div>\n</div>\n\n<li><div class=\"frame\" id=\"frame-137358810989040\">\n  <h4>File <cite class=\"filename\">\"/app/routes/task_routes.py\"</cite>,\n      line <em class=\"line\">113</em>,\n      in <code class=\"function\">create_task</code></h4>\n  <div class=\"source \"><pre class=\"line before\"><span class=\"ws\">    </span>tags = data.get(&#39;tags&#39;)</pre>\n<pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line before\"><span class=\"ws\">    </span>if status not in [&#39;pending&#39;, &#39;in_progress&#39;, &#39;done&#39;, &#39;cancelled&#39;]:</pre>\n<pre class=\"line before\"><span class=\"ws\">        </span>return jsonify({&#39;error&#39;: &#39;Status inválido&#39;}), 400</pre>\n<pre class=\"line before\"><span class=\"ws\"></span> </pre>\n<pre class=\"line current\"><span class=\"ws\">    </span>if priority &lt; 1 or priority &gt; 5:\n<span class=\"ws\">    </span>   ^^^^^^^^^^^^</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>return jsonify({&#39;error&#39;: &#39;Prioridade deve ser entre 1 e 5&#39;}), 400</pre>\n<pre class=\"line after\"><span class=\"ws\"></span> </pre>\n<pre class=\"line after\"><span class=\"ws\">    </span>if user_id:</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>user = User.query.get(user_id)</pre>\n<pre class=\"line after\"><span class=\"ws\">        </span>if not user:</pre></div>\n</div>\n</ul>\n  <blockquote>TypeError: &#39;&lt;&#39; not supported between instances of &#39;str&#39; and &#39;int&#39;\n</blockquote>\n</div>\n\n<div class=\"plain\">\n    <p>\n      This is the Copy/Paste friendly version of the traceback.\n    </p>\n    <textarea cols=\"50\" rows=\"10\" name=\"code\" readonly>Traceback (most recent call last):\n  File &#34;/usr/local/lib/python3.12/site-packages/flask/app.py&#34;, line 1478, in __call__\n    return self.wsgi_app(environ, start_response)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.12/site-packages/flask/app.py&#34;, line 1458, in wsgi_app\n    response = self.handle_exception(e)\n               ^^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.12/site-packages/flask_cors/extension.py&#34;, line 176, in wrapped_function\n    return cors_after_request(app.make_response(f(*args, **kwargs)))\n                                                ^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.12/site-packages/flask/app.py&#34;, line 1455, in wsgi_app\n    response = self.full_dispatch_request()\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.12/site-packages/flask/app.py&#34;, line 869, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.12/site-packages/flask_cors/extension.py&#34;, line 176, in wrapped_function\n    return cors_after_request(app.make_response(f(*args, **kwargs)))\n                                                ^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.12/site-packages/flask/app.py&#34;, line 867, in full_dispatch_request\n    rv = self.dispatch_request()\n         ^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/usr/local/lib/python3.12/site-packages/flask/app.py&#34;, line 852, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File &#34;/app/routes/task_routes.py&#34;, line 113, in create_task\n    if priority &lt; 1 or priority &gt; 5:\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: &#39;&lt;&#39; not supported between instances of &#39;str&#39; and &#39;int&#39;\n</textarea>\n</div>\n<div class=\"explanation\">\n  The debugger caught an exception in your WSGI application.  You can now\n  look at the traceback which led to the error.  <span class=\"nojavascript\">\n  If you enable JavaScript you can also use additional features such as code\n  execution (if the evalex feature is enabled), automatic pasting of the\n  exceptions and much more.</span>\n</div>\n      <div class=\"footer\">\n        Brought to you by <strong class=\"arthur\">DON'T PANIC</strong>, your\n        friendly Werkzeug powered traceback interpreter.\n      </div>\n    </div>\n\n    <div class=\"pin-prompt\">\n      <div class=\"inner\">\n        <h3>Console Locked</h3>\n        <p>\n          The console is locked and needs to be unlocked by entering the PIN.\n          You can find the PIN printed out on the standard output of your\n          shell that runs the server.\n        <form>\n          <p>PIN:\n            <input type=text name=pin size=14>\n            <input type=submit name=btn value=\"Confirm Pin\">\n        </form>\n      </div>\n    </div>\n  </body>\n</html>\n\n<!--\n\nTraceback (most recent call last):\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1478, in __call__\n    return self.wsgi_app(environ, start_response)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1458, in wsgi_app\n    response = self.handle_exception(e)\n               ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask_cors/extension.py\", line 176, in wrapped_function\n    return cors_after_request(app.make_response(f(*args, **kwargs)))\n                                                ^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 1455, in wsgi_app\n    response = self.full_dispatch_request()\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 869, in full_dispatch_request\n    rv = self.handle_user_exception(e)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask_cors/extension.py\", line 176, in wrapped_function\n    return cors_after_request(app.make_response(f(*args, **kwargs)))\n                                                ^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 867, in full_dispatch_request\n    rv = self.dispatch_request()\n         ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/site-packages/flask/app.py\", line 852, in dispatch_request\n    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/routes/task_routes.py\", line 113, in create_task\n    if priority < 1 or priority > 5:\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: '<' not supported between instances of 'str' and 'int'\n\n\n-->\n"
+ },
+ {
+  "request": "POST /tasks",
+  "admin": false,
+  "body": {
+   "title": "Task de teste",
+   "description": "x",
+   "priority": 2,
+   "user_id": 999,
+   "category_id": 1,
+   "due_date": "2020-01-31",
+   "tags": [
+    "a",
+    "b"
+   ]
+  },
+  "status": 404,
+  "response": {
+   "error": "Usuário não encontrado"
+  }
+ },
+ {
+  "request": "POST /tasks",
+  "admin": false,
+  "body": {
+   "title": "Task de teste",
+   "description": "x",
+   "priority": 2,
+   "user_id": 1,
+   "category_id": 999,
+   "due_date": "2020-01-31",
+   "tags": [
+    "a",
+    "b"
+   ]
+  },
+  "status": 404,
+  "response": {
+   "error": "Categoria não encontrada"
+  }
+ },
+ {
+  "request": "POST /tasks",
+  "admin": false,
+  "body": {
+   "title": "Task de teste",
+   "description": "x",
+   "priority": 2,
+   "user_id": 1,
+   "category_id": 1,
+   "due_date": "31/01/2020",
+   "tags": [
+    "a",
+    "b"
+   ]
+  },
+  "status": 400,
+  "response": {
+   "error": "Formato de data inválido. Use YYYY-MM-DD"
+  }
+ },
+ {
+  "request": "POST /tasks",
+  "admin": false,
+  "body": "<json inválido>",
+  "status": 400,
+  "response": "<!doctype html>\n<html lang=en>\n<title>400 Bad Request</title>\n<h1>Bad Request</h1>\n<p>Failed to decode JSON object: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)</p>\n"
+ },
+ {
+  "request": "PUT /tasks/2",
+  "admin": false,
+  "body": {
+   "title": "Alterada",
+   "status": "done",
+   "priority": 5,
+   "tags": [
+    "z"
+   ],
+   "due_date": null,
+   "user_id": null
+  },
+  "status": 200,
+  "response": {
+   "category_id": 2,
+   "created_at": "<data-hora>",
+   "description": "Tela de login responsiva",
+   "due_date": null,
+   "id": 2,
+   "priority": 5,
+   "status": "done",
+   "tags": [
+    "z"
+   ],
+   "title": "Alterada",
+   "updated_at": "<data-hora>",
+   "user_id": null
+  }
+ },
+ {
+  "request": "GET /tasks/2",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": {
+   "category_id": 2,
+   "created_at": "<data-hora>",
+   "description": "Tela de login responsiva",
+   "due_date": null,
+   "id": 2,
+   "overdue": false,
+   "priority": 5,
+   "status": "done",
+   "tags": [
+    "z"
+   ],
+   "title": "Alterada",
+   "updated_at": "<data-hora>",
+   "user_id": null
+  }
+ },
+ {
+  "request": "PUT /tasks/2",
+  "admin": false,
+  "body": {
+   "title": "ab"
+  },
+  "status": 400,
+  "response": {
+   "error": "Título muito curto"
+  }
+ },
+ {
+  "request": "PUT /tasks/2",
+  "admin": false,
+  "body": {
+   "status": "x"
+  },
+  "status": 400,
+  "response": {
+   "error": "Status inválido"
+  }
+ },
+ {
+  "request": "PUT /tasks/2",
+  "admin": false,
+  "body": {
+   "priority": 0
+  },
+  "status": 400,
+  "response": {
+   "error": "Prioridade deve ser entre 1 e 5"
+  }
+ },
+ {
+  "request": "PUT /tasks/2",
+  "admin": false,
+  "body": {
+   "user_id": 999
+  },
+  "status": 404,
+  "response": {
+   "error": "Usuário não encontrado"
+  }
+ },
+ {
+  "request": "PUT /tasks/2",
+  "admin": false,
+  "body": {
+   "category_id": 999
+  },
+  "status": 404,
+  "response": {
+   "error": "Categoria não encontrada"
+  }
+ },
+ {
+  "request": "PUT /tasks/2",
+  "admin": false,
+  "body": {
+   "due_date": "x"
+  },
+  "status": 400,
+  "response": {
+   "error": "Formato de data inválido"
+  }
+ },
+ {
+  "request": "PUT /tasks/2",
+  "admin": false,
+  "body": {},
+  "status": 400,
+  "response": {
+   "error": "Dados inválidos"
+  }
+ },
+ {
+  "request": "PUT /tasks/999",
+  "admin": false,
+  "body": {
+   "title": "abc"
+  },
+  "status": 404,
+  "response": {
+   "error": "Task não encontrada"
+  }
+ },
+ {
+  "request": "DELETE /tasks/3",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": {
+   "message": "Task deletada com sucesso"
+  }
+ },
+ {
+  "request": "DELETE /tasks/3",
+  "admin": false,
+  "body": null,
+  "status": 404,
+  "response": {
+   "error": "Task não encontrada"
+  }
+ },
+ {
+  "request": "GET /users",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": [
+   {
+    "active": true,
+    "created_at": "<data-hora>",
+    "email": "joao@email.com",
+    "id": 1,
+    "name": "João Silva",
+    "role": "admin",
+    "task_count": 5
+   },
+   {
+    "active": true,
+    "created_at": "<data-hora>",
+    "email": "maria@email.com",
+    "id": 2,
+    "name": "Maria Santos",
+    "role": "user",
+    "task_count": 2
+   },
+   {
+    "active": true,
+    "created_at": "<data-hora>",
+    "email": "pedro@email.com",
+    "id": 3,
+    "name": "Pedro Oliveira",
+    "role": "manager",
+    "task_count": 2
+   }
+  ]
+ },
+ {
+  "request": "GET /users/1",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": {
+   "active": true,
+   "created_at": "<data-hora>",
+   "email": "joao@email.com",
+   "id": 1,
+   "name": "João Silva",
+   "password": "81dc9bdb52d04dc20036dbd8313ed055",
+   "role": "admin",
+   "tasks": [
+    {
+     "category_id": 1,
+     "created_at": "<data-hora>",
+     "description": "Adicionar autenticação real com JWT",
+     "due_date": "<data-hora>",
+     "id": 1,
+     "priority": 1,
+     "status": "pending",
+     "tags": [],
+     "title": "Implementar autenticação JWT",
+     "updated_at": "<data-hora>",
+     "user_id": 1
+    },
+    {
+     "category_id": 4,
+     "created_at": "<data-hora>",
+     "description": "Filtro não funciona com caracteres especiais",
+     "due_date": "<data-hora>",
+     "id": 4,
+     "priority": 1,
+     "status": "pending",
+     "tags": [],
+     "title": "Corrigir bug no filtro de busca",
+     "updated_at": "<data-hora>",
+     "user_id": 1
+    },
+    {
+     "category_id": 1,
+     "created_at": "<data-hora>",
+     "description": "Endpoints retornam todos os registros",
+     "due_date": "<data-hora>",
+     "id": 5,
+     "priority": 3,
+     "status": "pending",
+     "tags": [],
+     "title": "Adicionar paginação na API",
+     "updated_at": "<data-hora>",
+     "user_id": 1
+    },
+    {
+     "category_id": 1,
+     "created_at": "<data-hora>",
+     "description": "Usar marshmallow ou pydantic",
+     "due_date": null,
+     "id": 10,
+     "priority": 3,
+     "status": "pending",
+     "tags": [
+      "improvement",
+      "validation"
+     ],
+     "title": "Melhorar validações de input",
+     "updated_at": "<data-hora>",
+     "user_id": 1
+    },
+    {
+     "category_id": 1,
+     "created_at": "<data-hora>",
+     "description": "x",
+     "due_date": "<data-hora>",
+     "id": 11,
+     "priority": 2,
+     "status": "pending",
+     "tags": [
+      "a",
+      "b"
+     ],
+     "title": "Task de teste",
+     "updated_at": "<data-hora>",
+     "user_id": 1
+    }
+   ]
+  }
+ },
+ {
+  "request": "GET /users/999",
+  "admin": false,
+  "body": null,
+  "status": 404,
+  "response": {
+   "error": "Usuário não encontrado"
+  }
+ },
+ {
+  "request": "GET /users/1/tasks",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": [
+   {
+    "created_at": "<data-hora>",
+    "description": "Adicionar autenticação real com JWT",
+    "due_date": "<data-hora>",
+    "id": 1,
+    "overdue": true,
+    "priority": 1,
+    "status": "pending",
+    "title": "Implementar autenticação JWT"
+   },
+   {
+    "created_at": "<data-hora>",
+    "description": "Filtro não funciona com caracteres especiais",
+    "due_date": "<data-hora>",
+    "id": 4,
+    "overdue": true,
+    "priority": 1,
+    "status": "pending",
+    "title": "Corrigir bug no filtro de busca"
+   },
+   {
+    "created_at": "<data-hora>",
+    "description": "Endpoints retornam todos os registros",
+    "due_date": "<data-hora>",
+    "id": 5,
+    "overdue": false,
+    "priority": 3,
+    "status": "pending",
+    "title": "Adicionar paginação na API"
+   },
+   {
+    "created_at": "<data-hora>",
+    "description": "Usar marshmallow ou pydantic",
+    "due_date": null,
+    "id": 10,
+    "overdue": false,
+    "priority": 3,
+    "status": "pending",
+    "title": "Melhorar validações de input"
+   },
+   {
+    "created_at": "<data-hora>",
+    "description": "x",
+    "due_date": "<data-hora>",
+    "id": 11,
+    "overdue": true,
+    "priority": 2,
+    "status": "pending",
+    "title": "Task de teste"
+   }
+  ]
+ },
+ {
+  "request": "GET /users/999/tasks",
+  "admin": false,
+  "body": null,
+  "status": 404,
+  "response": {
+   "error": "Usuário não encontrado"
+  }
+ },
+ {
+  "request": "POST /users",
+  "admin": false,
+  "body": {
+   "name": "Ana",
+   "email": "ana@email.com",
+   "password": "abcd1",
+   "role": "manager"
+  },
+  "status": 201,
+  "response": {
+   "active": true,
+   "created_at": "<data-hora>",
+   "email": "ana@email.com",
+   "id": 4,
+   "name": "Ana",
+   "password": "c7d9eb0d2f54f8c1177976cf2e6ee6d5",
+   "role": "manager"
+  }
+ },
+ {
+  "request": "POST /users",
+  "admin": false,
+  "body": {
+   "name": "Ana",
+   "email": "ana@email.com",
+   "password": "abcd1"
+  },
+  "status": 409,
+  "response": {
+   "error": "Email já cadastrado"
+  }
+ },
+ {
+  "request": "POST /users",
+  "admin": false,
+  "body": {
+   "email": "b@b.com",
+   "password": "abcd"
+  },
+  "status": 400,
+  "response": {
+   "error": "Nome é obrigatório"
+  }
+ },
+ {
+  "request": "POST /users",
+  "admin": false,
+  "body": {
+   "name": "B",
+   "password": "abcd"
+  },
+  "status": 400,
+  "response": {
+   "error": "Email é obrigatório"
+  }
+ },
+ {
+  "request": "POST /users",
+  "admin": false,
+  "body": {
+   "name": "B",
+   "email": "b@b.com"
+  },
+  "status": 400,
+  "response": {
+   "error": "Senha é obrigatória"
+  }
+ },
+ {
+  "request": "POST /users",
+  "admin": false,
+  "body": {
+   "name": "B",
+   "email": "ruim",
+   "password": "abcd"
+  },
+  "status": 400,
+  "response": {
+   "error": "Email inválido"
+  }
+ },
+ {
+  "request": "POST /users",
+  "admin": false,
+  "body": {
+   "name": "B",
+   "email": "b@b.com",
+   "password": "abc"
+  },
+  "status": 400,
+  "response": {
+   "error": "Senha deve ter no mínimo 4 caracteres"
+  }
+ },
+ {
+  "request": "POST /users",
+  "admin": false,
+  "body": {
+   "name": "B",
+   "email": "b@b.com",
+   "password": "abcd",
+   "role": "rei"
+  },
+  "status": 400,
+  "response": {
+   "error": "Role inválido"
+  }
+ },
+ {
+  "request": "POST /users",
+  "admin": false,
+  "body": {},
+  "status": 400,
+  "response": {
+   "error": "Dados inválidos"
+  }
+ },
+ {
+  "request": "POST /login",
+  "admin": false,
+  "body": {
+   "email": "joao@email.com",
+   "password": "1234"
+  },
+  "status": 200,
+  "response": {
+   "message": "Login realizado com sucesso",
+   "token": "fake-jwt-token-1",
+   "user": {
+    "active": true,
+    "created_at": "<data-hora>",
+    "email": "joao@email.com",
+    "id": 1,
+    "name": "João Silva",
+    "password": "81dc9bdb52d04dc20036dbd8313ed055",
+    "role": "admin"
+   }
+  }
+ },
+ {
+  "request": "POST /login",
+  "admin": false,
+  "body": {
+   "email": "ana@email.com",
+   "password": "abcd1"
+  },
+  "status": 200,
+  "response": {
+   "message": "Login realizado com sucesso",
+   "token": "fake-jwt-token-4",
+   "user": {
+    "active": true,
+    "created_at": "<data-hora>",
+    "email": "ana@email.com",
+    "id": 4,
+    "name": "Ana",
+    "password": "c7d9eb0d2f54f8c1177976cf2e6ee6d5",
+    "role": "manager"
+   }
+  }
+ },
+ {
+  "request": "POST /login",
+  "admin": false,
+  "body": {
+   "email": "joao@email.com",
+   "password": "x"
+  },
+  "status": 401,
+  "response": {
+   "error": "Credenciais inválidas"
+  }
+ },
+ {
+  "request": "POST /login",
+  "admin": false,
+  "body": {
+   "email": "nao@x.com",
+   "password": "x"
+  },
+  "status": 401,
+  "response": {
+   "error": "Credenciais inválidas"
+  }
+ },
+ {
+  "request": "POST /login",
+  "admin": false,
+  "body": {
+   "email": "joao@email.com"
+  },
+  "status": 400,
+  "response": {
+   "error": "Email e senha são obrigatórios"
+  }
+ },
+ {
+  "request": "POST /login",
+  "admin": false,
+  "body": {},
+  "status": 400,
+  "response": {
+   "error": "Dados inválidos"
+  }
+ },
+ {
+  "request": "PUT /users/2",
+  "admin": false,
+  "body": {
+   "name": "Maria S.",
+   "email": "maria2@email.com",
+   "password": "nova1",
+   "role": "admin",
+   "active": false
+  },
+  "status": 200,
+  "response": {
+   "active": false,
+   "created_at": "<data-hora>",
+   "email": "maria2@email.com",
+   "id": 2,
+   "name": "Maria S.",
+   "password": "3bc340da2adeac26295e0d41f3a35b83",
+   "role": "admin"
+  }
+ },
+ {
+  "request": "POST /login",
+  "admin": false,
+  "body": {
+   "email": "maria2@email.com",
+   "password": "nova1"
+  },
+  "status": 403,
+  "response": {
+   "error": "Usuário inativo"
+  }
+ },
+ {
+  "request": "PUT /users/2",
+  "admin": false,
+  "body": {
+   "email": "joao@email.com"
+  },
+  "status": 409,
+  "response": {
+   "error": "Email já cadastrado"
+  }
+ },
+ {
+  "request": "PUT /users/2",
+  "admin": false,
+  "body": {
+   "email": "ruim"
+  },
+  "status": 400,
+  "response": {
+   "error": "Email inválido"
+  }
+ },
+ {
+  "request": "PUT /users/2",
+  "admin": false,
+  "body": {
+   "password": "a"
+  },
+  "status": 400,
+  "response": {
+   "error": "Senha muito curta"
+  }
+ },
+ {
+  "request": "PUT /users/2",
+  "admin": false,
+  "body": {
+   "role": "rei"
+  },
+  "status": 400,
+  "response": {
+   "error": "Role inválido"
+  }
+ },
+ {
+  "request": "PUT /users/2",
+  "admin": false,
+  "body": {},
+  "status": 400,
+  "response": {
+   "error": "Dados inválidos"
+  }
+ },
+ {
+  "request": "PUT /users/999",
+  "admin": false,
+  "body": {
+   "name": "x"
+  },
+  "status": 404,
+  "response": {
+   "error": "Usuário não encontrado"
+  }
+ },
+ {
+  "request": "GET /reports/summary",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": {
+   "generated_at": "<data-hora>",
+   "overdue": {
+    "count": 3,
+    "tasks": [
+     {
+      "days_overdue": 3,
+      "due_date": "<data-hora>",
+      "id": 1,
+      "title": "Implementar autenticação JWT"
+     },
+     {
+      "days_overdue": 1,
+      "due_date": "<data-hora>",
+      "id": 4,
+      "title": "Corrigir bug no filtro de busca"
+     },
+     {
+      "days_overdue": "<muitos dias>",
+      "due_date": "<data-hora>",
+      "id": 11,
+      "title": "Task de teste"
+     }
+    ]
+   },
+   "overview": {
+    "total_categories": 4,
+    "total_tasks": 12,
+    "total_users": 4
+   },
+   "recent_activity": {
+    "tasks_completed_last_7_days": 1,
+    "tasks_created_last_7_days": 12
+   },
+   "tasks_by_priority": {
+    "critical": 2,
+    "high": 2,
+    "low": 2,
+    "medium": 5,
+    "minimal": 1
+   },
+   "tasks_by_status": {
+    "cancelled": 1,
+    "done": 1,
+    "in_progress": 1,
+    "pending": 9
+   },
+   "user_productivity": [
+    {
+     "completed_tasks": 0,
+     "completion_rate": 0.0,
+     "total_tasks": 5,
+     "user_id": 1,
+     "user_name": "João Silva"
+    },
+    {
+     "completed_tasks": 0,
+     "completion_rate": 0.0,
+     "total_tasks": 2,
+     "user_id": 2,
+     "user_name": "Maria S."
+    },
+    {
+     "completed_tasks": 0,
+     "completion_rate": 0.0,
+     "total_tasks": 2,
+     "user_id": 3,
+     "user_name": "Pedro Oliveira"
+    },
+    {
+     "completed_tasks": 0,
+     "completion_rate": 0,
+     "total_tasks": 0,
+     "user_id": 4,
+     "user_name": "Ana"
+    }
+   ]
+  }
+ },
+ {
+  "request": "GET /reports/user/1",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": {
+   "statistics": {
+    "cancelled": 0,
+    "completion_rate": 0.0,
+    "done": 0,
+    "high_priority": 3,
+    "in_progress": 0,
+    "overdue": 3,
+    "pending": 5,
+    "total_tasks": 5
+   },
+   "user": {
+    "email": "joao@email.com",
+    "id": 1,
+    "name": "João Silva"
+   }
+  }
+ },
+ {
+  "request": "GET /reports/user/999",
+  "admin": false,
+  "body": null,
+  "status": 404,
+  "response": {
+   "error": "Usuário não encontrado"
+  }
+ },
+ {
+  "request": "GET /categories",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": [
+   {
+    "color": "#3498db",
+    "created_at": "<data-hora>",
+    "description": "Tarefas de backend",
+    "id": 1,
+    "name": "Backend",
+    "task_count": 7
+   },
+   {
+    "color": "#2ecc71",
+    "created_at": "<data-hora>",
+    "description": "Tarefas de frontend",
+    "id": 2,
+    "name": "Frontend",
+    "task_count": 1
+   },
+   {
+    "color": "#e74c3c",
+    "created_at": "<data-hora>",
+    "description": "Tarefas de infraestrutura",
+    "id": 3,
+    "name": "DevOps",
+    "task_count": 1
+   },
+   {
+    "color": "#e67e22",
+    "created_at": "<data-hora>",
+    "description": "Correção de bugs",
+    "id": 4,
+    "name": "Bug",
+    "task_count": 1
+   }
+  ]
+ },
+ {
+  "request": "POST /categories",
+  "admin": false,
+  "body": {
+   "name": "Nova"
+  },
+  "status": 201,
+  "response": {
+   "color": "#000000",
+   "created_at": "<data-hora>",
+   "description": "",
+   "id": 5,
+   "name": "Nova"
+  }
+ },
+ {
+  "request": "POST /categories",
+  "admin": false,
+  "body": {
+   "name": "Cor",
+   "description": "d",
+   "color": "#ffffff"
+  },
+  "status": 201,
+  "response": {
+   "color": "#ffffff",
+   "created_at": "<data-hora>",
+   "description": "d",
+   "id": 6,
+   "name": "Cor"
+  }
+ },
+ {
+  "request": "POST /categories",
+  "admin": false,
+  "body": {
+   "color": "#fff"
+  },
+  "status": 400,
+  "response": {
+   "error": "Nome é obrigatório"
+  }
+ },
+ {
+  "request": "POST /categories",
+  "admin": false,
+  "body": {},
+  "status": 400,
+  "response": {
+   "error": "Dados inválidos"
+  }
+ },
+ {
+  "request": "PUT /categories/1",
+  "admin": false,
+  "body": {
+   "name": "Back",
+   "color": "#111111"
+  },
+  "status": 200,
+  "response": {
+   "color": "#111111",
+   "created_at": "<data-hora>",
+   "description": "Tarefas de backend",
+   "id": 1,
+   "name": "Back"
+  }
+ },
+ {
+  "request": "PUT /categories/1",
+  "admin": false,
+  "body": {},
+  "status": 200,
+  "response": {
+   "color": "#111111",
+   "created_at": "<data-hora>",
+   "description": "Tarefas de backend",
+   "id": 1,
+   "name": "Back"
+  }
+ },
+ {
+  "request": "PUT /categories/999",
+  "admin": false,
+  "body": {
+   "name": "x"
+  },
+  "status": 404,
+  "response": {
+   "error": "Categoria não encontrada"
+  }
+ },
+ {
+  "request": "DELETE /categories/2",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": {
+   "message": "Categoria deletada"
+  }
+ },
+ {
+  "request": "DELETE /categories/2",
+  "admin": false,
+  "body": null,
+  "status": 404,
+  "response": {
+   "error": "Categoria não encontrada"
+  }
+ },
+ {
+  "request": "DELETE /categories/1",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": {
+   "message": "Categoria deletada"
+  }
+ },
+ {
+  "request": "GET /tasks",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": [
+   {
+    "category_id": null,
+    "category_name": null,
+    "created_at": "<data-hora>",
+    "description": "Adicionar autenticação real com JWT",
+    "due_date": "<data-hora>",
+    "id": 1,
+    "overdue": true,
+    "priority": 1,
+    "status": "pending",
+    "tags": [],
+    "title": "Implementar autenticação JWT",
+    "updated_at": "<data-hora>",
+    "user_id": 1,
+    "user_name": "João Silva"
+   },
+   {
+    "category_id": null,
+    "category_name": null,
+    "created_at": "<data-hora>",
+    "description": "Tela de login responsiva",
+    "due_date": null,
+    "id": 2,
+    "overdue": false,
+    "priority": 5,
+    "status": "done",
+    "tags": [
+     "z"
+    ],
+    "title": "Alterada",
+    "updated_at": "<data-hora>",
+    "user_id": null,
+    "user_name": null
+   },
+   {
+    "category_id": 4,
+    "category_name": "Bug",
+    "created_at": "<data-hora>",
+    "description": "Filtro não funciona com caracteres especiais",
+    "due_date": "<data-hora>",
+    "id": 4,
+    "overdue": true,
+    "priority": 1,
+    "status": "pending",
+    "tags": [],
+    "title": "Corrigir bug no filtro de busca",
+    "updated_at": "<data-hora>",
+    "user_id": 1,
+    "user_name": "João Silva"
+   },
+   {
+    "category_id": null,
+    "category_name": null,
+    "created_at": "<data-hora>",
+    "description": "Endpoints retornam todos os registros",
+    "due_date": "<data-hora>",
+    "id": 5,
+    "overdue": false,
+    "priority": 3,
+    "status": "pending",
+    "tags": [],
+    "title": "Adicionar paginação na API",
+    "updated_at": "<data-hora>",
+    "user_id": 1,
+    "user_name": "João Silva"
+   },
+   {
+    "category_id": null,
+    "category_name": null,
+    "created_at": "<data-hora>",
+    "description": "Cobertura mínima de 80%",
+    "due_date": null,
+    "id": 6,
+    "overdue": false,
+    "priority": 2,
+    "status": "pending",
+    "tags": [],
+    "title": "Escrever testes unitários",
+    "updated_at": "<data-hora>",
+    "user_id": 2,
+    "user_name": "Maria S."
+   },
+   {
+    "category_id": null,
+    "category_name": null,
+    "created_at": "<data-hora>",
+    "description": "Gerar documentação automática",
+    "due_date": null,
+    "id": 7,
+    "overdue": false,
+    "priority": 4,
+    "status": "cancelled",
+    "tags": [],
+    "title": "Documentar API com Swagger",
+    "updated_at": "<data-hora>",
+    "user_id": 3,
+    "user_name": "Pedro Oliveira"
+   },
+   {
+    "category_id": null,
+    "category_name": null,
+    "created_at": "<data-hora>",
+    "description": "Melhorar organização dos models",
+    "due_date": null,
+    "id": 8,
+    "overdue": false,
+    "priority": 3,
+    "status": "in_progress",
+    "tags": [
+     "refactor",
+     "tech-debt"
+    ],
+    "title": "Refatorar models",
+    "updated_at": "<data-hora>",
+    "user_id": 2,
+    "user_name": "Maria S."
+   },
+   {
+    "category_id": 3,
+    "category_name": "DevOps",
+    "created_at": "<data-hora>",
+    "description": "Prometheus + Grafana",
+    "due_date": "<data-hora>",
+    "id": 9,
+    "overdue": false,
+    "priority": 4,
+    "status": "pending",
+    "tags": [],
+    "title": "Configurar monitoramento",
+    "updated_at": "<data-hora>",
+    "user_id": 3,
+    "user_name": "Pedro Oliveira"
+   },
+   {
+    "category_id": null,
+    "category_name": null,
+    "created_at": "<data-hora>",
+    "description": "Usar marshmallow ou pydantic",
+    "due_date": null,
+    "id": 10,
+    "overdue": false,
+    "priority": 3,
+    "status": "pending",
+    "tags": [
+     "improvement",
+     "validation"
+    ],
+    "title": "Melhorar validações de input",
+    "updated_at": "<data-hora>",
+    "user_id": 1,
+    "user_name": "João Silva"
+   },
+   {
+    "category_id": null,
+    "category_name": null,
+    "created_at": "<data-hora>",
+    "description": "x",
+    "due_date": "<data-hora>",
+    "id": 11,
+    "overdue": true,
+    "priority": 2,
+    "status": "pending",
+    "tags": [
+     "a",
+     "b"
+    ],
+    "title": "Task de teste",
+    "updated_at": "<data-hora>",
+    "user_id": 1,
+    "user_name": "João Silva"
+   },
+   {
+    "category_id": null,
+    "category_name": null,
+    "created_at": "<data-hora>",
+    "description": "",
+    "due_date": null,
+    "id": 12,
+    "overdue": false,
+    "priority": 3,
+    "status": "pending",
+    "tags": [],
+    "title": "Mínima",
+    "updated_at": "<data-hora>",
+    "user_id": null,
+    "user_name": null
+   },
+   {
+    "category_id": null,
+    "category_name": null,
+    "created_at": "<data-hora>",
+    "description": "",
+    "due_date": null,
+    "id": 13,
+    "overdue": false,
+    "priority": 3,
+    "status": "pending",
+    "tags": [
+     "x",
+     "y"
+    ],
+    "title": "Tag texto",
+    "updated_at": "<data-hora>",
+    "user_id": null,
+    "user_name": null
+   }
+  ]
+ },
+ {
+  "request": "DELETE /users/1",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": {
+   "message": "Usuário deletado com sucesso"
+  }
+ },
+ {
+  "request": "DELETE /users/1",
+  "admin": false,
+  "body": null,
+  "status": 404,
+  "response": {
+   "error": "Usuário não encontrado"
+  }
+ },
+ {
+  "request": "GET /users",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": [
+   {
+    "active": false,
+    "created_at": "<data-hora>",
+    "email": "maria2@email.com",
+    "id": 2,
+    "name": "Maria S.",
+    "role": "admin",
+    "task_count": 2
+   },
+   {
+    "active": true,
+    "created_at": "<data-hora>",
+    "email": "pedro@email.com",
+    "id": 3,
+    "name": "Pedro Oliveira",
+    "role": "manager",
+    "task_count": 2
+   },
+   {
+    "active": true,
+    "created_at": "<data-hora>",
+    "email": "ana@email.com",
+    "id": 4,
+    "name": "Ana",
+    "role": "manager",
+    "task_count": 0
+   }
+  ]
+ },
+ {
+  "request": "GET /tasks/stats",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": {
+   "cancelled": 1,
+   "completion_rate": 14.29,
+   "done": 1,
+   "in_progress": 1,
+   "overdue": 0,
+   "pending": 4,
+   "total": 7
+  }
+ },
+ {
+  "request": "GET /reports/summary",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": {
+   "generated_at": "<data-hora>",
+   "overdue": {
+    "count": 0,
+    "tasks": []
+   },
+   "overview": {
+    "total_categories": 4,
+    "total_tasks": 7,
+    "total_users": 3
+   },
+   "recent_activity": {
+    "tasks_completed_last_7_days": 1,
+    "tasks_created_last_7_days": 7
+   },
+   "tasks_by_priority": {
+    "critical": 0,
+    "high": 1,
+    "low": 2,
+    "medium": 3,
+    "minimal": 1
+   },
+   "tasks_by_status": {
+    "cancelled": 1,
+    "done": 1,
+    "in_progress": 1,
+    "pending": 4
+   },
+   "user_productivity": [
+    {
+     "completed_tasks": 0,
+     "completion_rate": 0.0,
+     "total_tasks": 2,
+     "user_id": 2,
+     "user_name": "Maria S."
+    },
+    {
+     "completed_tasks": 0,
+     "completion_rate": 0.0,
+     "total_tasks": 2,
+     "user_id": 3,
+     "user_name": "Pedro Oliveira"
+    },
+    {
+     "completed_tasks": 0,
+     "completion_rate": 0,
+     "total_tasks": 0,
+     "user_id": 4,
+     "user_name": "Ana"
+    }
+   ]
+  }
+ },
+ {
+  "request": "GET /categories",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": [
+   {
+    "color": "#e74c3c",
+    "created_at": "<data-hora>",
+    "description": "Tarefas de infraestrutura",
+    "id": 3,
+    "name": "DevOps",
+    "task_count": 1
+   },
+   {
+    "color": "#e67e22",
+    "created_at": "<data-hora>",
+    "description": "Correção de bugs",
+    "id": 4,
+    "name": "Bug",
+    "task_count": 0
+   },
+   {
+    "color": "#000000",
+    "created_at": "<data-hora>",
+    "description": "",
+    "id": 5,
+    "name": "Nova",
+    "task_count": 0
+   },
+   {
+    "color": "#ffffff",
+    "created_at": "<data-hora>",
+    "description": "d",
+    "id": 6,
+    "name": "Cor",
+    "task_count": 0
+   }
+  ]
+ },
+ {
+  "request": "GET /nao-existe",
+  "admin": false,
+  "body": null,
+  "status": 404,
+  "response": "<!doctype html>\n<html lang=en>\n<title>404 Not Found</title>\n<h1>Not Found</h1>\n<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>\n"
+ },
+ {
+  "request": "PATCH /tasks/2",
+  "admin": false,
+  "body": null,
+  "status": 405,
+  "response": "<!doctype html>\n<html lang=en>\n<title>405 Method Not Allowed</title>\n<h1>Method Not Allowed</h1>\n<p>The method is not allowed for the requested URL.</p>\n"
+ }
+]

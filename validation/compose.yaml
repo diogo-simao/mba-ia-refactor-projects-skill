@@ -1,0 +1,53 @@
+# Sobe os 3 projetos isolados do host. O código entra somente leitura e é copiado
+# para dentro do container, então cada subida começa com o banco zerado.
+#   SRC_ROOT=/caminho/da/versao-original  -> valida outra cópia do código
+name: ${COMPOSE_PROJECT_NAME:-desafio02}
+
+x-limits: &limits
+  mem_limit: 512m
+  cpus: 1.0
+  init: true
+  restart: "no"
+
+services:
+  project-1:
+    <<: *limits
+    image: python:3.12-slim
+    ports: ["127.0.0.1:${P1_PORT:-22201}:5000"]
+    environment:
+      PYTHONUNBUFFERED: "1"
+      SECRET_KEY: validacao-local
+      ADMIN_TOKEN: token-de-validacao
+    volumes:
+      - ${SRC_ROOT:-..}/code-smells-project:/src:ro
+      - pip-cache:/root/.cache/pip
+    command: sh -c "cp -r /src /app && cd /app && rm -rf *.db instance && pip install -q --root-user-action=ignore -r requirements.txt && exec python app.py"
+
+  project-2:
+    <<: *limits
+    image: node:20-slim
+    ports: ["127.0.0.1:${P2_PORT:-22202}:3000"]
+    environment:
+      PAYMENT_GATEWAY_KEY: chave-de-validacao
+      ADMIN_TOKEN: token-de-validacao
+    volumes:
+      - ${SRC_ROOT:-..}/ecommerce-api-legacy:/src:ro
+      - npm-cache:/root/.npm
+    command: sh -c "cp -r /src /app && cd /app && rm -rf node_modules && npm ci --no-audit --no-fund --loglevel=error && exec npm start"
+
+  project-3:
+    <<: *limits
+    image: python:3.12-slim
+    ports: ["127.0.0.1:${P3_PORT:-22203}:5000"]
+    environment:
+      PYTHONUNBUFFERED: "1"
+      SECRET_KEY: validacao-local
+      ADMIN_TOKEN: token-de-validacao
+    volumes:
+      - ${SRC_ROOT:-..}/task-manager-api:/src:ro
+      - pip-cache:/root/.cache/pip
+    command: sh -c "cp -r /src /app && cd /app && rm -rf *.db instance && pip install -q --root-user-action=ignore -r requirements.txt && python seed.py && exec python app.py"
+
+volumes:
+  pip-cache:
+  npm-cache:

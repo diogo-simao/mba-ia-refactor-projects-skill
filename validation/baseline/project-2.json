@@ -1,0 +1,299 @@
+[
+ {
+  "request": "GET /api/admin/financial-report",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": [
+   {
+    "course": "Docker",
+    "revenue": 0,
+    "students": []
+   },
+   {
+    "course": "Clean Architecture",
+    "revenue": 997,
+    "students": [
+     {
+      "student": "Leonan",
+      "paid": 997
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "request": "POST /api/checkout",
+  "admin": false,
+  "body": {
+   "usr": "Guilherme",
+   "eml": "gui@fullcycle.com.br",
+   "pwd": "senhaforte",
+   "c_id": 2,
+   "card": "4111222233334444"
+  },
+  "status": 200,
+  "response": {
+   "msg": "Sucesso",
+   "enrollment_id": 2
+  }
+ },
+ {
+  "request": "POST /api/checkout",
+  "admin": false,
+  "body": {
+   "usr": "Guilherme",
+   "eml": "gui@fullcycle.com.br",
+   "pwd": "senhaforte",
+   "c_id": 1,
+   "card": "4111222233334444"
+  },
+  "status": 200,
+  "response": {
+   "msg": "Sucesso",
+   "enrollment_id": 3
+  }
+ },
+ {
+  "request": "POST /api/checkout",
+  "admin": false,
+  "body": {
+   "usr": "João",
+   "eml": "joao@teste.com",
+   "pwd": "123",
+   "c_id": 1,
+   "card": "5111222233334444"
+  },
+  "status": 400,
+  "response": "Pagamento recusado"
+ },
+ {
+  "request": "POST /api/checkout",
+  "admin": false,
+  "body": {
+   "usr": "Guilherme",
+   "eml": "gui@fullcycle.com.br",
+   "pwd": "senhaforte",
+   "c_id": 99,
+   "card": "4111222233334444"
+  },
+  "status": 404,
+  "response": "Curso não encontrado"
+ },
+ {
+  "request": "POST /api/checkout",
+  "admin": false,
+  "body": {
+   "usr": "x"
+  },
+  "status": 400,
+  "response": "Bad Request"
+ },
+ {
+  "request": "POST /api/checkout",
+  "admin": false,
+  "body": {},
+  "status": 400,
+  "response": "Bad Request"
+ },
+ {
+  "request": "POST /api/checkout",
+  "admin": false,
+  "body": {
+   "usr": "Guilherme",
+   "eml": "sem-senha@x.com",
+   "pwd": null,
+   "c_id": 2,
+   "card": "4111222233334444"
+  },
+  "status": 200,
+  "response": {
+   "msg": "Sucesso",
+   "enrollment_id": 4
+  }
+ },
+ {
+  "request": "POST /api/checkout",
+  "admin": false,
+  "body": {
+   "usr": "Guilherme",
+   "eml": "leonan@fullcycle.com.br",
+   "pwd": "senhaforte",
+   "c_id": "2",
+   "card": "4111222233334444"
+  },
+  "status": 200,
+  "response": {
+   "msg": "Sucesso",
+   "enrollment_id": 5
+  }
+ },
+ {
+  "request": "POST /api/checkout",
+  "admin": false,
+  "body": "<json inválido>",
+  "status": 400,
+  "response": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>SyntaxError: Expected property name or &#39;}&#39; in JSON at position 1<br> &nbsp; &nbsp;at JSON.parse (&lt;anonymous&gt;)<br> &nbsp; &nbsp;at parse (/app/node_modules/body-parser/lib/types/json.js:92:19)<br> &nbsp; &nbsp;at /app/node_modules/body-parser/lib/read.js:128:18<br> &nbsp; &nbsp;at AsyncResource.runInAsyncScope (node:async_hooks:206:9)<br> &nbsp; &nbsp;at invokeCallback (/app/node_modules/raw-body/index.js:238:16)<br> &nbsp; &nbsp;at done (/app/node_modules/raw-body/index.js:227:7)<br> &nbsp; &nbsp;at IncomingMessage.onEnd (/app/node_modules/raw-body/index.js:287:7)<br> &nbsp; &nbsp;at IncomingMessage.emit (node:events:524:28)<br> &nbsp; &nbsp;at endReadableNT (node:internal/streams/readable:1698:12)<br> &nbsp; &nbsp;at process.processTicksAndRejections (node:internal/process/task_queues:82:21)</pre>\n</body>\n</html>\n"
+ },
+ {
+  "request": "GET /api/admin/financial-report",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": [
+   {
+    "course": "Clean Architecture",
+    "revenue": 1994,
+    "students": [
+     {
+      "student": "Leonan",
+      "paid": 997
+     },
+     {
+      "student": "Guilherme",
+      "paid": 997
+     }
+    ]
+   },
+   {
+    "course": "Docker",
+    "revenue": 1491,
+    "students": [
+     {
+      "student": "Leonan",
+      "paid": 497
+     },
+     {
+      "student": "Guilherme",
+      "paid": 497
+     },
+     {
+      "student": "Guilherme",
+      "paid": 497
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "request": "DELETE /api/users/1",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": "Usuário deletado, mas as matrículas e pagamentos ficaram sujos no banco."
+ },
+ {
+  "request": "DELETE /api/users/999",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": "Usuário deletado, mas as matrículas e pagamentos ficaram sujos no banco."
+ },
+ {
+  "request": "DELETE /api/users/abc",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": "Usuário deletado, mas as matrículas e pagamentos ficaram sujos no banco."
+ },
+ {
+  "request": "GET /api/admin/financial-report",
+  "admin": false,
+  "body": null,
+  "status": 200,
+  "response": [
+   {
+    "course": "Clean Architecture",
+    "revenue": 1994,
+    "students": [
+     {
+      "student": "Unknown",
+      "paid": 997
+     },
+     {
+      "student": "Guilherme",
+      "paid": 997
+     }
+    ]
+   },
+   {
+    "course": "Docker",
+    "revenue": 1491,
+    "students": [
+     {
+      "student": "Unknown",
+      "paid": 497
+     },
+     {
+      "student": "Guilherme",
+      "paid": 497
+     },
+     {
+      "student": "Guilherme",
+      "paid": 497
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "request": "GET /nao-existe",
+  "admin": false,
+  "body": null,
+  "status": 404,
+  "response": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET /nao-existe</pre>\n</body>\n</html>\n"
+ },
+ {
+  "request": "GET /api/admin/financial-report",
+  "admin": true,
+  "body": null,
+  "status": 200,
+  "response": [
+   {
+    "course": "Clean Architecture",
+    "revenue": 1994,
+    "students": [
+     {
+      "student": "Unknown",
+      "paid": 997
+     },
+     {
+      "student": "Guilherme",
+      "paid": 997
+     }
+    ]
+   },
+   {
+    "course": "Docker",
+    "revenue": 1491,
+    "students": [
+     {
+      "student": "Guilherme",
+      "paid": 497
+     },
+     {
+      "student": "Guilherme",
+      "paid": 497
+     },
+     {
+      "student": "Unknown",
+      "paid": 497
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "request": "POST /api/checkout",
+  "admin": false,
+  "body": {
+   "usr": "Guilherme",
+   "eml": "gui@fullcycle.com.br",
+   "pwd": "senhaforte",
+   "c_id": 2,
+   "card": 4111222233334444
+  },
+  "status": 0,
+  "response": "conexão derrubada: o processo caiu"
+ }
+]
