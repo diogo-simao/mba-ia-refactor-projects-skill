@@ -4,41 +4,31 @@ import logging
 from flask import Flask
 from flask_cors import CORS
 
+import models  # noqa: F401  registra as entidades antes do create_all
 from config import load_config
 from database import db
 from middlewares.error_handler import register_error_handlers
-from middlewares.json_request import ApiRequest
-from routes.auth_routes import create_auth_blueprint
-from routes.category_routes import category_bp
-from routes.health_routes import health_bp
-from routes.report_routes import report_bp
-from routes.task_routes import task_bp
-from routes.user_routes import user_bp
+from routes import register_routes
 from services.auth_service import AuthService
 
 
-def create_app(overrides=None):
-    config = load_config()
-    if overrides:
-        config.update(overrides)
-
+def create_app(config=None):
+    config = config or load_config()
     logging.basicConfig(level=config['LOG_LEVEL'], format='%(asctime)s %(levelname)s %(name)s: %(message)s')
 
     app = Flask(__name__)
-    app.request_class = ApiRequest
     app.config.update(config)
+    app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {'hide_parameters': True}
 
     CORS(app, origins=config['CORS_ORIGINS'])
     db.init_app(app)
+    app.extensions['auth_service'] = AuthService(config['SECRET_KEY'], config['TOKEN_TTL_SECONDS'])
 
-    auth_service = AuthService(config['SECRET_KEY'], config['TOKEN_TTL_SECONDS'])
-    for blueprint in (health_bp, task_bp, user_bp, create_auth_blueprint(auth_service), report_bp, category_bp):
-        app.register_blueprint(blueprint)
+    register_routes(app)
     register_error_handlers(app)
 
     with app.app_context():
         db.create_all()
-
     return app
 
 

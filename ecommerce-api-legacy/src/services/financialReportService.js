@@ -1,40 +1,36 @@
+const { InternalError } = require('../errors');
 const { PAYMENT_STATUS } = require('../models/paymentModel');
-const { DatabaseError } = require('../errors');
 
 const UNKNOWN_STUDENT = 'Unknown';
 
-/** Agrupa as matrículas por curso; cursos em ordem de id e alunos em ordem de matrícula. */
-function buildReport(courses, rows) {
-    const byCourseId = new Map(courses.map((course) => [course.id, { course: course.title, revenue: 0, students: [] }]));
+function groupByCourse(rows) {
+    const report = [];
+    let current = null;
 
     for (const row of rows) {
-        const entry = byCourseId.get(row.course_id);
-        if (!entry) continue;
+        if (!current || current.courseId !== row.course_id) {
+            current = { courseId: row.course_id, entry: { course: row.course_title, revenue: 0, students: [] } };
+            report.push(current.entry);
+        }
+        if (row.enrollment_id === null) continue;
 
         const hasPayment = row.payment_id !== null;
-        if (hasPayment && row.payment_status === PAYMENT_STATUS.PAID) entry.revenue += row.payment_amount;
-
-        entry.students.push({
+        if (hasPayment && row.payment_status === PAYMENT_STATUS.PAID) current.entry.revenue += row.payment_amount;
+        current.entry.students.push({
             student: row.user_id !== null ? row.student_name : UNKNOWN_STUDENT,
             paid: hasPayment ? row.payment_amount : 0,
         });
     }
-
-    return [...byCourseId.values()];
+    return report;
 }
 
-function createFinancialReportService({ db, courseModel, enrollmentModel }) {
+function createFinancialReportService({ db, courseModel }) {
     return {
-        async generate() {
-            try {
-                const { courses, rows } = await db.exclusive(async () => ({
-                    courses: await courseModel.findAll(),
-                    rows: await enrollmentModel.findAllWithStudentAndPayment(),
-                }));
-                return buildReport(courses, rows);
-            } catch (error) {
-                throw new DatabaseError('Erro DB', error);
-            }
+        async build() {
+            // Passa pela fila de transações para não ler um checkout pela metade.
+            const rows = await db.transaction(() => courseModel.listEnrollmentLedger())
+                .catch((error) => { throw new InternalError('Erro DB', error); });
+            return groupByCourse(rows);
         },
     };
 }

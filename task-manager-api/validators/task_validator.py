@@ -1,134 +1,142 @@
-"""Validação dos dados de task, com a mesma ordem de checagem e as mesmas mensagens da API.
-
-`user_exists` e `category_exists` são funções recebidas do service, para que a checagem
-de referência aconteça na mesma posição de antes.
-"""
-from datetime import datetime
-
-from errors import NotFoundError, ValidationError
+"""Validação do corpo de criação e atualização de tarefas, na ordem do contrato original."""
+from errors import ValidationError
 from models.task import (
-    DEFAULT_PRIORITY, DEFAULT_STATUS, MAX_PRIORITY, MIN_PRIORITY, TAG_SEPARATOR,
-    TASK_STATUSES, TITLE_MAX_LENGTH, TITLE_MIN_LENGTH,
+    DEFAULT_PRIORITY, DEFAULT_STATUS, PRIORITY_MAX, PRIORITY_MIN,
+    TITLE_MAX_LENGTH, TITLE_MIN_LENGTH, VALID_STATUSES, Task,
 )
-from validators.common import changes_from, is_container, require_object
+from utils.dates import parse_date
+from validators.common import INVALID_DATA, is_number, is_plain_value, require_payload
 
-DATE_FORMAT = '%Y-%m-%d'
-USER_NOT_FOUND = 'Usuário não encontrado'
-CATEGORY_NOT_FOUND = 'Categoria não encontrada'
+TITLE_REQUIRED = 'Título é obrigatório'
+PRIORITY_RANGE = f'Prioridade deve ser entre {PRIORITY_MIN} e {PRIORITY_MAX}'
+DATE_FORMAT_CREATE = 'Formato de data inválido. Use YYYY-MM-DD'
+DATE_FORMAT_UPDATE = 'Formato de data inválido'
 
 
-def _check_title(title):
-    if not isinstance(title, str):
-        raise ValidationError('Título inválido')
+def _check_title_length(title):
     if len(title) < TITLE_MIN_LENGTH:
         raise ValidationError('Título muito curto')
     if len(title) > TITLE_MAX_LENGTH:
         raise ValidationError('Título muito longo')
-    return title
 
 
 def _check_status(status):
-    if status not in TASK_STATUSES:
+    if status not in VALID_STATUSES:
         raise ValidationError('Status inválido')
-    return status
 
 
 def _check_priority(priority):
-    if not isinstance(priority, (int, float)):
-        raise ValidationError('Prioridade inválida')
-    if priority < MIN_PRIORITY or priority > MAX_PRIORITY:
-        raise ValidationError('Prioridade deve ser entre 1 e 5')
-    if isinstance(priority, float):
-        raise ValidationError('Prioridade inválida')
-    return priority
-
-
-def _check_reference(value, exists, message):
-    if is_container(value) or (value and not exists(value)):
-        raise NotFoundError(message)
-    return value
-
-
-def _parse_due_date(value, message):
-    try:
-        return datetime.strptime(value, DATE_FORMAT)
-    except (TypeError, ValueError):
-        raise ValidationError(message)
+    if not is_number(priority) or priority < PRIORITY_MIN or priority > PRIORITY_MAX:
+        raise ValidationError(PRIORITY_RANGE)
 
 
 def _normalize_tags(tags):
     if isinstance(tags, list):
         if not all(isinstance(tag, str) for tag in tags):
-            raise ValidationError('Tags inválidas')
-        return TAG_SEPARATOR.join(tags)
-    if isinstance(tags, dict):
-        raise ValidationError('Tags inválidas')
+            raise ValidationError(INVALID_DATA)
+        return Task.join_tags(tags)
+    if tags is not None and not isinstance(tags, str):
+        raise ValidationError(INVALID_DATA)
     return tags
 
 
 def _check_description(description):
-    if is_container(description):
-        raise ValidationError('Descrição inválida')
+    if not is_plain_value(description):
+        raise ValidationError(INVALID_DATA)
     return description
 
 
-def validate_new_task(data, user_exists, category_exists):
-    data = require_object(data)
+def validate_create(data, check_references):
+    """check_references(user_id, category_id) levanta NotFoundError se a referência não existir."""
+    require_payload(data)
 
     title = data.get('title')
-    if not title:
-        raise ValidationError('Título é obrigatório')
-    fields = {'title': _check_title(title)}
+    if not title or not isinstance(title, str):
+        raise ValidationError(TITLE_REQUIRED)
+    _check_title_length(title)
 
-    fields['status'] = _check_status(data.get('status', DEFAULT_STATUS))
-    fields['priority'] = _check_priority(data.get('priority', DEFAULT_PRIORITY))
-    fields['user_id'] = _check_reference(data.get('user_id'), user_exists, USER_NOT_FOUND)
-    fields['category_id'] = _check_reference(data.get('category_id'), category_exists, CATEGORY_NOT_FOUND)
+    values = {
+        'title': title,
+        'description': _check_description(data.get('description', '')),
+        'status': data.get('status', DEFAULT_STATUS),
+        'priority': data.get('priority', DEFAULT_PRIORITY),
+        'user_id': data.get('user_id'),
+        'category_id': data.get('category_id'),
+        'due_date': None,
+        'tags': None,
+    }
+    _check_status(values['status'])
+    _check_priority(values['priority'])
+    check_references(values['user_id'], values['category_id'])
 
     due_date = data.get('due_date')
     if due_date:
-        fields['due_date'] = _parse_due_date(due_date, 'Formato de data inválido. Use YYYY-MM-DD')
+        values['due_date'] = parse_date(due_date)
+        if values['due_date'] is None:
+            raise ValidationError(DATE_FORMAT_CREATE)
 
-    tags = data.get('tags')
-    if tags:
-        fields['tags'] = _normalize_tags(tags)
-
-    fields['description'] = _check_description(data.get('description', ''))
-    return fields
+    if data.get('tags'):
+        values['tags'] = _normalize_tags(data['tags'])
+    return values
 
 
-def validate_task_changes(data, user_exists, category_exists):
-    data = changes_from(data)
-    fields = {}
+def validate_update(data, check_references):
+    """Devolve só os campos enviados, já convertidos para gravação."""
+    require_payload(data)
+    values = {}
 
     if 'title' in data:
-        fields['title'] = _check_title(data['title'])
-    if 'status' in data:
-        fields['status'] = _check_status(data['status'])
-    if 'priority' in data:
-        fields['priority'] = _check_priority(data['priority'])
-    if 'user_id' in data:
-        fields['user_id'] = _check_reference(data['user_id'], user_exists, USER_NOT_FOUND)
-    if 'category_id' in data:
-        fields['category_id'] = _check_reference(data['category_id'], category_exists, CATEGORY_NOT_FOUND)
-    if 'due_date' in data:
-        due_date = data['due_date']
-        fields['due_date'] = _parse_due_date(due_date, 'Formato de data inválido') if due_date else None
-    if 'tags' in data:
-        fields['tags'] = _normalize_tags(data['tags'])
+        if not isinstance(data['title'], str):
+            raise ValidationError(TITLE_REQUIRED)
+        _check_title_length(data['title'])
+        values['title'] = data['title']
+
     if 'description' in data:
-        fields['description'] = _check_description(data['description'])
-    return fields
+        values['description'] = _check_description(data['description'])
+
+    if 'status' in data:
+        _check_status(data['status'])
+        values['status'] = data['status']
+
+    if 'priority' in data:
+        _check_priority(data['priority'])
+        values['priority'] = data['priority']
+
+    if 'user_id' in data:
+        check_references(data['user_id'], None)
+        values['user_id'] = data['user_id']
+
+    if 'category_id' in data:
+        check_references(None, data['category_id'])
+        values['category_id'] = data['category_id']
+
+    if 'due_date' in data:
+        if data['due_date']:
+            values['due_date'] = parse_date(data['due_date'])
+            if values['due_date'] is None:
+                raise ValidationError(DATE_FORMAT_UPDATE)
+        else:
+            values['due_date'] = None
+
+    if 'tags' in data:
+        values['tags'] = _normalize_tags(data['tags'])
+    return values
 
 
-def parse_search_filters(args):
-    filters = {'text': args.get('q', ''), 'status': args.get('status', '')}
-    for name, message in (('priority', 'Prioridade inválida'), ('user_id', 'Usuário inválido')):
-        raw = args.get(name, '')
-        filters[name] = None
-        if raw:
-            try:
-                filters[name] = int(raw)
-            except ValueError:
-                raise ValidationError(message)
-    return filters
+def _optional_int(value):
+    if not value:
+        return None
+    try:
+        return int(value)
+    except ValueError as error:
+        raise ValidationError('Parâmetro inválido') from error
+
+
+def validate_search(args):
+    """Filtros da busca vindos da query string; números inválidos viram 400."""
+    return {
+        'text': args.get('q', ''),
+        'status': args.get('status', ''),
+        'priority': _optional_int(args.get('priority', '')),
+        'user_id': _optional_int(args.get('user_id', '')),
+    }

@@ -1,7 +1,17 @@
 @baseUrl = http://localhost:3000
 @adminToken = troque-pelo-ADMIN_TOKEN
 
-### Checkout - sucesso
+### Login (usuário do seed)
+# @name login
+POST {{baseUrl}}/api/login
+Content-Type: application/json
+
+{
+  "email": "leonan@fullcycle.com.br",
+  "password": "123"
+}
+
+### Checkout - sucesso (e-mail novo, público)
 POST {{baseUrl}}/api/checkout
 Content-Type: application/json
 
@@ -25,9 +35,22 @@ Content-Type: application/json
   "card": "5111222233334444"
 }
 
+### Checkout - e-mail já cadastrado (exige o token do dono)
+POST {{baseUrl}}/api/checkout
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "usr": "Leonan",
+  "eml": "leonan@fullcycle.com.br",
+  "c_id": 2,
+  "card": "4111222233334444"
+}
+
 ### Relatório financeiro administrativo
 GET {{baseUrl}}/api/admin/financial-report
 X-Admin-Token: {{adminToken}}
 
-### Deletar usuário
+### Deletar usuário (dono ou administrador)
 DELETE {{baseUrl}}/api/users/1
+Authorization: Bearer {{login.response.body.token}}

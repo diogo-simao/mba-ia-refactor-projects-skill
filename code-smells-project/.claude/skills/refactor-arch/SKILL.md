@@ -77,21 +77,27 @@ Phase 2 complete. Proceed with refactoring (Phase 3)? [y/n]
 
 ### Limites das mudanças de comportamento
 
-A refatoração não é uma versão nova da API: quem chama hoje precisa continuar sendo atendido.
+A refatoração não é uma versão nova da API: quem chama hoje precisa continuar sendo atendido, agora com a credencial certa.
 
 **Pode propor:**
 - tirar da resposta senha, hash, chave ou configuração interna;
-- exigir credencial em rota administrativa (`/admin`, `/debug`, `/internal`), que apaga o banco inteiro ou que executa comando recebido. Use sempre o cabeçalho `X-Admin-Token`, a variável `ADMIN_TOKEN` e a resposta 403, no formato de erro do projeto (RP-06);
+- **controle de acesso nas rotas que precisam dele**, seguindo o RP-06:
+  - quem é: login que emite token assinado com validade, conferido em toda rota protegida (`Authorization: Bearer <token>`); sem token ou com token inválido, 401;
+  - o que pode: papel ou dono do registro conferido no servidor; sem permissão, 403;
+  - classifique cada endpoint do inventário como público, usuário autenticado, dono do registro ou administrador, com o critério do RP-06, e mostre essa classificação na tabela de mudanças;
+  - se o projeto não tem login, crie o endpoint de login (endpoint novo é permitido); se não tem papel de usuário, use a credencial de serviço `X-Admin-Token`/`ADMIN_TOKEN` (403) nas rotas de administrador;
+  - o cadastro público nunca escolhe o próprio papel: papel acima do padrão só por administrador (403);
 - devolver 4xx no lugar de um erro 500 ou de uma queda do processo causados pela entrada;
 - recusar dado que corrompe o banco, como quantidade negativa, ou avisar que o registro alvo não existe, com o mesmo formato de erro do projeto;
 - trocar o *valor* de um token falso por um assinado, no mesmo campo.
 
 **Não pode propor; registre como pendência, com a recomendação:**
 - remover ou renomear endpoint, campo ou parâmetro;
-- exigir login ou papel nas rotas comuns que hoje são abertas;
-- tornar obrigatório um campo opcional;
-- apagar em cascata dado financeiro ou histórico, ou mudar uma regra de negócio;
+- tornar obrigatório um campo opcional do corpo;
+- apagar em cascata dado financeiro ou histórico, ou mudar uma regra de negócio que não seja de acesso;
 - mudar o endereço, a porta ou o comando de execução padrão.
+
+Um finding de autenticação (AP-06 ou AP-07) só fica como pendência se o próprio controle de acesso for impossível sem uma decisão que o código não permite inferir. Nesse caso, diga qual decisão falta.
 
 ## Fase 3: refatoração
 
@@ -116,8 +122,8 @@ Antes da primeira edição, suba o código **original** e grave a resposta (stat
 ### 3.3 Validação
 
 1. Suba a versão refatorada do zero e confirme que ela inicia sem erro.
-2. Repita as chamadas da linha de base e compare status e corpo. Cada diferença precisa estar em "Mudanças de comportamento propostas". Se não estiver, é regressão: corrija e repita.
-3. Teste os ataques e as falhas que motivaram os findings CRITICAL e HIGH (por exemplo, a entrada que fazia SQL injection) e mostre que não funcionam mais.
+2. Repita as chamadas da linha de base e compare status e corpo, enviando a credencial que cada rota passou a exigir (token de um usuário do seed com o papel certo). Cada diferença precisa estar em "Mudanças de comportamento propostas". Se não estiver, é regressão: corrija e repita.
+3. Teste os ataques e as falhas que motivaram os findings CRITICAL e HIGH (por exemplo, a entrada que fazia SQL injection) e mostre que não funcionam mais. Para o controle de acesso, teste em cada rota protegida: sem token (401), com token adulterado ou vencido (401), com usuário sem o papel ou que não é o dono (403) e com a credencial certa (resposta da linha de base). Teste também o cadastro tentando criar ou promover um administrador sem ser administrador.
 4. Se havia banco persistente, teste também com um banco criado pela versão original: dados antigos precisam continuar acessíveis, inclusive o login.
 5. Se houver transação, estado compartilhado ou conexão única, dispare chamadas simultâneas e confira os dados.
 6. Passe de novo pelo catálogo de anti-patterns no código novo. Corrija o que sobrou ou declare como pendente, com o motivo.

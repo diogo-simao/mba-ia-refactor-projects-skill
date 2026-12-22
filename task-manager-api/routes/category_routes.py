@@ -1,10 +1,16 @@
 from flask import Blueprint
 
-from controllers import category_controller
+from controllers import category_controller as controller
+from middlewares.auth import require_auth
+from models.user import ADMIN_ROLE
 
 category_bp = Blueprint('categories', __name__)
+admin_only = require_auth(ADMIN_ROLE)
 
-category_bp.add_url_rule('/categories', view_func=category_controller.list_categories, methods=['GET'])
-category_bp.add_url_rule('/categories', view_func=category_controller.create_category, methods=['POST'])
-category_bp.add_url_rule('/categories/<int:category_id>', view_func=category_controller.update_category, methods=['PUT'])
-category_bp.add_url_rule('/categories/<int:category_id>', view_func=category_controller.delete_category, methods=['DELETE'])
+# público
+category_bp.add_url_rule('/categories', view_func=controller.list_categories, methods=['GET'])
+# administrador
+category_bp.add_url_rule('/categories', view_func=admin_only(controller.create_category), methods=['POST'])
+category_bp.add_url_rule('/categories/<int:cat_id>', view_func=admin_only(controller.update_category), methods=['PUT'])
+category_bp.add_url_rule('/categories/<int:cat_id>', view_func=admin_only(controller.delete_category),
+                         methods=['DELETE'])

@@ -4,12 +4,7 @@ from services import category_service
 
 
 def list_categories():
-    result = []
-    for category, task_count in category_service.list_categories_with_task_count():
-        data = category.to_dict()
-        data['task_count'] = task_count
-        result.append(data)
-    return jsonify(result), 200
+    return jsonify(category_service.list_categories()), 200
 
 
 def create_category():
@@ -17,12 +12,11 @@ def create_category():
     return jsonify(category.to_dict()), 201
 
 
-def update_category(category_id):
-    category = category_service.get_category(category_id)
-    category_service.update_category(category, request.get_json())
+def update_category(cat_id):
+    category = category_service.update_category(cat_id, request.get_json())
     return jsonify(category.to_dict()), 200
 
 
-def delete_category(category_id):
-    category_service.delete_category(category_id)
+def delete_category(cat_id):
+    category_service.delete_category(cat_id)
     return jsonify({'message': 'Categoria deletada'}), 200

@@ -1,13 +1,11 @@
-"""Esquema, dados iniciais e migração de senhas. Roda uma vez, na criação da aplicação."""
 import logging
 
-from loja.database.conexao import abrir_conexao, transacao
-from loja.seguranca import e_hash_senha, gerar_hash_senha
+from loja.database.conexao import transacao
+from loja.seguranca import gerar_hash_senha, senha_tem_hash
 
 logger = logging.getLogger(__name__)
 
-# Esquema igual ao original, para continuar abrindo bancos já existentes.
-ESQUEMA = (
+ESQUEMA = [
     """
     CREATE TABLE IF NOT EXISTS produtos (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -48,9 +46,9 @@ ESQUEMA = (
         preco_unitario REAL
     )
     """,
-)
+]
 
-PRODUTOS_INICIAIS = (
+PRODUTOS_INICIAIS = [
     ("Notebook Gamer", "Notebook potente para jogos", 5999.99, 10, "informatica"),
     ("Mouse Wireless", "Mouse sem fio ergonômico", 89.90, 50, "informatica"),
     ("Teclado Mecânico", "Teclado mecânico RGB", 299.90, 30, "informatica"),
@@ -61,45 +59,47 @@ PRODUTOS_INICIAIS = (
     ("Hub USB", "Hub USB 3.0 7 portas", 79.90, 40, "informatica"),
     ("SSD 1TB", "SSD NVMe 1TB", 449.90, 35, "informatica"),
     ("Camiseta Dev", "Camiseta estampa código", 59.90, 100, "vestuario"),
-)
+]
 
-# Contas de demonstração. As senhas são gravadas com hash.
-USUARIOS_INICIAIS = (
+# Dados de exemplo. Troque as senhas antes de qualquer uso real.
+USUARIOS_INICIAIS = [
     ("Admin", "admin@loja.com", "admin123", "admin"),
     ("João Silva", "joao@email.com", "123456", "cliente"),
     ("Maria Santos", "maria@email.com", "senha123", "cliente"),
-)
+]
 
 
-def inicializar_banco(caminho):
-    conexao = abrir_conexao(caminho)
-    try:
-        with transacao(conexao, imediata=True):
-            for comando in ESQUEMA:
-                conexao.execute(comando)
-            _semear(conexao)
-            _migrar_senhas_em_texto_puro(conexao)
-    finally:
-        conexao.close()
+def inicializar_banco(db):
+    """Cria o esquema, semeia um banco vazio e migra senhas legadas em texto puro."""
+    with transacao(db):
+        for comando in ESQUEMA:
+            db.execute(comando)
+        if db.execute("SELECT COUNT(*) FROM produtos").fetchone()[0] == 0:
+            _semear(db)
+    _migrar_senhas_em_texto_puro(db)
 
 
-def _semear(conexao):
-    if conexao.execute("SELECT COUNT(*) FROM produtos").fetchone()[0] > 0:
-        return
-    conexao.executemany(
+def _semear(db):
+    db.executemany(
         "INSERT INTO produtos (nome, descricao, preco, estoque, categoria) VALUES (?, ?, ?, ?, ?)",
         PRODUTOS_INICIAIS,
     )
-    conexao.executemany(
+    db.executemany(
         "INSERT INTO usuarios (nome, email, senha, tipo) VALUES (?, ?, ?, ?)",
         [(nome, email, gerar_hash_senha(senha), tipo) for nome, email, senha, tipo in USUARIOS_INICIAIS],
     )
-    logger.info("Banco vazio: dados iniciais criados")
+    logger.info("Banco vazio: dados de exemplo inseridos")
 
 
-def _migrar_senhas_em_texto_puro(conexao):
-    linhas = conexao.execute("SELECT id, senha FROM usuarios WHERE senha IS NOT NULL").fetchall()
-    pendentes = [(gerar_hash_senha(linha["senha"]), linha["id"]) for linha in linhas if not e_hash_senha(linha["senha"])]
-    if pendentes:
-        conexao.executemany("UPDATE usuarios SET senha = ? WHERE id = ?", pendentes)
-        logger.info("%s senha(s) em texto puro migradas para hash", len(pendentes))
+def _migrar_senhas_em_texto_puro(db):
+    legados = [
+        (row["id"], row["senha"])
+        for row in db.execute("SELECT id, senha FROM usuarios WHERE senha IS NOT NULL AND senha != ''")
+        if not senha_tem_hash(row["senha"])
+    ]
+    if not legados:
+        return
+    novos_hashes = [(gerar_hash_senha(str(senha)), usuario_id) for usuario_id, senha in legados]
+    with transacao(db):
+        db.executemany("UPDATE usuarios SET senha = ? WHERE id = ?", novos_hashes)
+    logger.info("%s senha(s) em texto puro convertidas para hash", len(legados))

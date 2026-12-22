@@ -1,53 +1,29 @@
-"""Validação dos dados de usuário e de login, na ordem e com as mensagens da API.
+"""Validação de cadastro, atualização e login, na ordem do contrato original."""
+import re
 
-`email_owner` recebe um email e devolve o id do usuário que o usa (ou None).
-"""
-from errors import ConflictError, ValidationError
-from models.user import DEFAULT_ROLE, MIN_PASSWORD_LENGTH, USER_ROLES, is_valid_email
-from validators.common import INVALID_DATA, changes_from, is_container, require_object
+from errors import ValidationError
+from models.user import DEFAULT_ROLE, PASSWORD_MIN_LENGTH, VALID_ROLES
+from validators.common import INVALID_DATA, require_payload
 
-EMAIL_TAKEN = 'Email já cadastrado'
+EMAIL_PATTERN = re.compile(r'^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+$')
 NAME_REQUIRED = 'Nome é obrigatório'
+EMAIL_INVALID = 'Email inválido'
+PASSWORD_REQUIRED = 'Senha é obrigatória'
+ROLE_INVALID = 'Role inválido'
 
 
-def _check_email(email):
-    if not is_valid_email(email):
-        raise ValidationError('Email inválido')
-    return email
-
-
-def _check_password(password, too_short_message):
-    if not isinstance(password, str):
-        raise ValidationError('Senha inválida')
-    if len(password) < MIN_PASSWORD_LENGTH:
-        raise ValidationError(too_short_message)
-    return password
+def _is_valid_email(email):
+    return isinstance(email, str) and EMAIL_PATTERN.match(email) is not None
 
 
 def _check_role(role):
-    if role not in USER_ROLES:
-        raise ValidationError('Role inválido')
-    return role
+    if role not in VALID_ROLES:
+        raise ValidationError(ROLE_INVALID)
 
 
-def _check_name(name):
-    if name is None or is_container(name):
-        raise ValidationError(NAME_REQUIRED)
-    return name
-
-
-def _check_active(active):
-    # Mesmo conjunto que a coluna Boolean aceita: None, True, False, 0 e 1.
-    if active is not None and not (isinstance(active, (bool, int, float)) and active in (True, False)):
-        raise ValidationError('Campo active inválido')
-    return active
-
-
-def validate_new_user(data, email_owner):
-    data = require_object(data)
-    name = data.get('name')
-    email = data.get('email')
-    password = data.get('password')
+def validate_create(data, ensure_email_available):
+    require_payload(data)
+    name, email, password = data.get('name'), data.get('email'), data.get('password')
     role = data.get('role', DEFAULT_ROLE)
 
     if not name:
@@ -55,43 +31,52 @@ def validate_new_user(data, email_owner):
     if not email:
         raise ValidationError('Email é obrigatório')
     if not password:
-        raise ValidationError('Senha é obrigatória')
-    _check_email(email)
-    _check_password(password, 'Senha deve ter no mínimo 4 caracteres')
-    if email_owner(email) is not None:
-        raise ConflictError(EMAIL_TAKEN)
+        raise ValidationError(PASSWORD_REQUIRED)
+    if not _is_valid_email(email):
+        raise ValidationError(EMAIL_INVALID)
+    if not isinstance(password, str):
+        raise ValidationError(PASSWORD_REQUIRED)
+    if len(password) < PASSWORD_MIN_LENGTH:
+        raise ValidationError(f'Senha deve ter no mínimo {PASSWORD_MIN_LENGTH} caracteres')
+    ensure_email_available(email)
     _check_role(role)
-    _check_name(name)
     return {'name': name, 'email': email, 'password': password, 'role': role}
 
 
-def validate_user_changes(data, user_id, email_owner):
-    data = changes_from(data)
-    fields = {}
+def validate_update(data, ensure_email_available):
+    require_payload(data)
+    values = {}
+
+    if 'name' in data:
+        if not data['name'] or not isinstance(data['name'], str):
+            raise ValidationError(NAME_REQUIRED)
+        values['name'] = data['name']
 
     if 'email' in data:
-        email = _check_email(data['email'])
-        owner = email_owner(email)
-        if owner is not None and owner != user_id:
-            raise ConflictError(EMAIL_TAKEN)
-        fields['email'] = email
+        if not _is_valid_email(data['email']):
+            raise ValidationError(EMAIL_INVALID)
+        ensure_email_available(data['email'])
+        values['email'] = data['email']
+
     if 'password' in data:
-        fields['password'] = _check_password(data['password'], 'Senha muito curta')
+        if not isinstance(data['password'], str) or len(data['password']) < PASSWORD_MIN_LENGTH:
+            raise ValidationError('Senha muito curta')
+        values['password'] = data['password']
+
     if 'role' in data:
-        fields['role'] = _check_role(data['role'])
-    if 'name' in data:
-        fields['name'] = _check_name(data['name'])
+        _check_role(data['role'])
+        values['role'] = data['role']
+
     if 'active' in data:
-        fields['active'] = _check_active(data['active'])
-    return fields
+        if data['active'] not in (True, False):
+            raise ValidationError(INVALID_DATA)
+        values['active'] = bool(data['active'])
+    return values
 
 
-def validate_credentials(data):
-    data = require_object(data)
-    email = data.get('email')
-    password = data.get('password')
+def validate_login(data):
+    require_payload(data)
+    email, password = data.get('email'), data.get('password')
     if not email or not password:
         raise ValidationError('Email e senha são obrigatórios')
-    if is_container(email):
-        raise ValidationError(INVALID_DATA)
     return email, password

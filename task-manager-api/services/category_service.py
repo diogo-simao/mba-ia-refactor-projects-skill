@@ -1,35 +1,37 @@
-"""CRUD de categorias."""
+from database import commit, db
 from errors import NotFoundError
 from models.category import Category
-from models.task import Task
-from validators.category_validator import validate_category_changes, validate_new_category
-
-CATEGORY_NOT_FOUND = 'Categoria não encontrada'
+from validators import category_validator
 
 
-def get_category(category_id):
+def _get_or_404(category_id):
     category = Category.find(category_id)
     if category is None:
-        raise NotFoundError(CATEGORY_NOT_FOUND)
+        raise NotFoundError('Categoria não encontrada')
     return category
 
 
-def list_categories_with_task_count():
-    counts = Task.count_by_category()
-    return [(category, counts.get(category.id, 0)) for category in Category.list_all()]
+def list_categories():
+    return [{**category.to_dict(), 'task_count': task_count}
+            for category, task_count in Category.all_with_task_count()]
 
 
 def create_category(data):
-    category = Category(**validate_new_category(data))
-    return category.save('Erro ao criar categoria')
+    category = Category(**category_validator.validate_create(data))
+    db.session.add(category)
+    commit('Erro ao criar categoria')
+    return category
 
 
-def update_category(category, data):
-    for name, value in validate_category_changes(data).items():
-        setattr(category, name, value)
-    return category.save('Erro ao atualizar')
+def update_category(category_id, data):
+    category = _get_or_404(category_id)
+    for field, value in category_validator.validate_update(data).items():
+        setattr(category, field, value)
+    commit('Erro ao atualizar')
+    return category
 
 
 def delete_category(category_id):
-    # As tasks da categoria ficam com category_id nulo (relationship padrão do SQLAlchemy).
-    get_category(category_id).remove('Erro ao deletar')
+    """O relacionamento do ORM grava NULL em category_id das tarefas da categoria."""
+    db.session.delete(_get_or_404(category_id))
+    commit('Erro ao deletar')

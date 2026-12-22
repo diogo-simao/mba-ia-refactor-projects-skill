@@ -1,41 +1,31 @@
-/** Erros da aplicação. O tratador central traduz `statusCode` e devolve `message` em texto puro. */
 class AppError extends Error {
-    constructor(message, statusCode, options) {
-        super(message, options);
+    constructor(status, message, cause) {
+        super(message);
         this.name = this.constructor.name;
-        this.statusCode = statusCode;
+        this.status = status;
+        if (cause) this.cause = cause;
     }
 }
 
 class ValidationError extends AppError {
-    constructor(message = 'Bad Request') {
-        super(message, 400);
-    }
+    constructor(message = 'Bad Request') { super(400, message); }
 }
 
-class BusinessRuleError extends AppError {
-    constructor(message) {
-        super(message, 400);
-    }
+class AuthenticationError extends AppError {
+    constructor(message = 'Token inválido') { super(401, message); }
 }
 
 class ForbiddenError extends AppError {
-    constructor(message = 'Acesso negado') {
-        super(message, 403);
-    }
+    constructor(message = 'Acesso negado') { super(403, message); }
 }
 
 class NotFoundError extends AppError {
-    constructor(message) {
-        super(message, 404);
-    }
+    constructor(message) { super(404, message); }
 }
 
-/** Falha de banco com a mensagem pública da etapa; a causa vai só para o log. */
-class DatabaseError extends AppError {
-    constructor(message, cause) {
-        super(message, 500, { cause });
-    }
+// Falha interna com a mensagem que o contrato já usava ("Erro DB", "Erro Matrícula"...).
+class InternalError extends AppError {
+    constructor(message, cause) { super(500, message, cause); }
 }
 
-module.exports = { AppError, ValidationError, BusinessRuleError, ForbiddenError, NotFoundError, DatabaseError };
+module.exports = { AppError, ValidationError, AuthenticationError, ForbiddenError, NotFoundError, InternalError };

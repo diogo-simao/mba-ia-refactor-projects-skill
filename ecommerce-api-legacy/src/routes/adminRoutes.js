@@ -1,9 +1,10 @@
 const express = require('express');
 const { asyncHandler } = require('../middlewares/asyncHandler');
-const { requireAdmin } = require('../middlewares/requireAdmin');
 
-function createAdminRoutes(controller, { adminToken }) {
-    return express.Router().get('/admin/financial-report', requireAdmin(adminToken), asyncHandler(controller.show));
+// Administrador (X-Admin-Token).
+function createAdminRoutes({ controller, auth }) {
+    return express.Router()
+        .get('/admin/financial-report', auth.requireAdmin, asyncHandler(controller.show));
 }
 
 module.exports = { createAdminRoutes };

@@ -1,31 +1,19 @@
-"""Regras de formato de corpo comuns a todos os domínios."""
 from errors import ValidationError
 
 INVALID_DATA = 'Dados inválidos'
 
 
-def is_container(value):
-    return isinstance(value, (dict, list))
-
-
-def require_object(data):
-    """Corpo obrigatório de criação: objeto JSON não vazio."""
-    if not data or not isinstance(data, dict):
+def require_payload(data, allow_empty=False):
+    """Corpo precisa ser um objeto JSON; vazio só é aceito onde o contrato já aceitava."""
+    if not isinstance(data, dict) or (not data and not allow_empty):
         raise ValidationError(INVALID_DATA)
     return data
 
 
-def changes_from(data, allow_empty=False):
-    """Corpo de atualização.
+def is_number(value):
+    return isinstance(value, (int, float))
 
-    Lista ou texto não alteram nenhum campo (resposta 200, como antes).
-    Número, booleano ou null não são aceitos. Com `allow_empty`, objeto ou lista
-    vazios valem como "nenhuma alteração" (PUT /categories); sem ele, são recusados.
-    """
-    if not allow_empty and not data:
-        raise ValidationError(INVALID_DATA)
-    if isinstance(data, dict):
-        return data
-    if isinstance(data, (list, str)):
-        return {}
-    raise ValidationError(INVALID_DATA)
+
+def is_plain_value(value):
+    """Valor que cabe numa coluna de texto (rejeita objetos e listas)."""
+    return not isinstance(value, (dict, list))

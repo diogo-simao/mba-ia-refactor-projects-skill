@@ -1,8 +1,10 @@
 const express = require('express');
 const { asyncHandler } = require('../middlewares/asyncHandler');
 
-function createUserRoutes(controller) {
-    return express.Router().delete('/users/:id', asyncHandler(controller.destroy));
+// Dono do registro (Bearer) ou administrador (X-Admin-Token).
+function createUserRoutes({ controller, auth }) {
+    return express.Router()
+        .delete('/users/:id', auth.requireSelfOrAdmin('id'), asyncHandler(controller.remove));
 }
 
 module.exports = { createUserRoutes };

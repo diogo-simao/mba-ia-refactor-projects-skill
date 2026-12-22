@@ -1,9 +1,8 @@
 from flask import Blueprint
 
-from controllers.auth_controller import create_auth_controller
+from controllers import auth_controller as controller
 
+auth_bp = Blueprint('auth', __name__)
 
-def create_auth_blueprint(auth_service):
-    auth_bp = Blueprint('auth', __name__)
-    auth_bp.add_url_rule('/login', view_func=create_auth_controller(auth_service), methods=['POST'])
-    return auth_bp
+# público
+auth_bp.add_url_rule('/login', view_func=controller.login, methods=['POST'])

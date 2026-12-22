@@ -1,84 +1,88 @@
-"""Pedido e itens: acesso a dados e serialização."""
-STATUS_VALIDOS = ["pendente", "aprovado", "enviado", "entregue", "cancelado"]
-STATUS_INICIAL = "pendente"
+STATUS_PENDENTE = "pendente"
+STATUS_APROVADO = "aprovado"
+STATUS_ENVIADO = "enviado"
+STATUS_ENTREGUE = "entregue"
+STATUS_CANCELADO = "cancelado"
+STATUS_VALIDOS = [STATUS_PENDENTE, STATUS_APROVADO, STATUS_ENVIADO, STATUS_ENTREGUE, STATUS_CANCELADO]
+
 NOME_PRODUTO_REMOVIDO = "Desconhecido"
 
-
-def listar(conexao, usuario_id=None):
-    """Pedidos com itens em duas consultas (sem N+1). Filtra por usuário quando informado."""
-    filtro, parametros = ("WHERE usuario_id = ?", (usuario_id,)) if usuario_id is not None else ("", ())
-    pedidos = conexao.execute(
-        f"SELECT id, usuario_id, status, total, criado_em FROM pedidos {filtro} ORDER BY id", parametros
-    ).fetchall()
-    itens = conexao.execute(
-        f"""
-        SELECT ip.pedido_id, ip.produto_id, ip.quantidade, ip.preco_unitario,
-               p.id AS produto_encontrado, p.nome AS produto_nome
-        FROM itens_pedido ip
-        LEFT JOIN produtos p ON p.id = ip.produto_id
-        WHERE ip.pedido_id IN (SELECT id FROM pedidos {filtro})
-        ORDER BY ip.id
-        """,
-        parametros,
-    ).fetchall()
-
-    itens_por_pedido = {}
-    for item in itens:
-        itens_por_pedido.setdefault(item["pedido_id"], []).append({
-            "produto_id": item["produto_id"],
-            "produto_nome": item["produto_nome"] if item["produto_encontrado"] is not None else NOME_PRODUTO_REMOVIDO,
-            "quantidade": item["quantidade"],
-            "preco_unitario": item["preco_unitario"],
-        })
-
-    return [
-        {
-            "id": pedido["id"],
-            "usuario_id": pedido["usuario_id"],
-            "status": pedido["status"],
-            "total": pedido["total"],
-            "criado_em": pedido["criado_em"],
-            "itens": itens_por_pedido.get(pedido["id"], []),
-        }
-        for pedido in pedidos
-    ]
+_SELECT_COM_ITENS = """
+    SELECT p.id, p.usuario_id, p.status, p.total, p.criado_em,
+           i.id AS item_id, i.produto_id, i.quantidade, i.preco_unitario,
+           pr.nome AS produto_nome
+    FROM pedidos p
+    LEFT JOIN itens_pedido i ON i.pedido_id = p.id
+    LEFT JOIN produtos pr ON pr.id = i.produto_id
+"""
 
 
-def inserir(conexao, usuario_id, total):
-    cursor = conexao.execute(
-        "INSERT INTO pedidos (usuario_id, status, total) VALUES (?, ?, ?)", (usuario_id, STATUS_INICIAL, total)
+def listar(db, usuario_id=None):
+    """Pedidos com os itens numa consulta só, na ordem de id do pedido e do item."""
+    if usuario_id is None:
+        rows = db.execute(_SELECT_COM_ITENS + " ORDER BY p.id, i.id")
+    else:
+        rows = db.execute(_SELECT_COM_ITENS + " WHERE p.usuario_id = ? ORDER BY p.id, i.id", (usuario_id,))
+
+    pedidos = {}
+    for row in rows:
+        pedido = pedidos.get(row["id"])
+        if pedido is None:
+            pedido = pedidos[row["id"]] = {
+                "id": row["id"],
+                "usuario_id": row["usuario_id"],
+                "status": row["status"],
+                "total": row["total"],
+                "criado_em": row["criado_em"],
+                "itens": [],
+            }
+        if row["item_id"] is not None:
+            pedido["itens"].append({
+                "produto_id": row["produto_id"],
+                "produto_nome": row["produto_nome"] if row["produto_nome"] is not None else NOME_PRODUTO_REMOVIDO,
+                "quantidade": row["quantidade"],
+                "preco_unitario": row["preco_unitario"],
+            })
+    return list(pedidos.values())
+
+
+def existe(db, pedido_id):
+    return db.execute("SELECT 1 FROM pedidos WHERE id = ?", (pedido_id,)).fetchone() is not None
+
+
+def criar(db, usuario_id, total):
+    cursor = db.execute(
+        "INSERT INTO pedidos (usuario_id, status, total) VALUES (?, ?, ?)",
+        (usuario_id, STATUS_PENDENTE, total),
     )
     return cursor.lastrowid
 
 
-def inserir_itens(conexao, pedido_id, itens):
-    """itens: lista de (produto_id, quantidade, preco_unitario)."""
-    conexao.executemany(
+def adicionar_item(db, pedido_id, produto_id, quantidade, preco_unitario):
+    db.execute(
         "INSERT INTO itens_pedido (pedido_id, produto_id, quantidade, preco_unitario) VALUES (?, ?, ?, ?)",
-        [(pedido_id, produto_id, quantidade, preco) for produto_id, quantidade, preco in itens],
+        (pedido_id, produto_id, quantidade, preco_unitario),
     )
 
 
-def atualizar_status(conexao, pedido_id, status):
-    """Devolve False quando o pedido não existe."""
-    cursor = conexao.execute("UPDATE pedidos SET status = ? WHERE id = ?", (status, pedido_id))
-    return cursor.rowcount > 0
+def atualizar_status(db, pedido_id, status):
+    db.execute("UPDATE pedidos SET status = ? WHERE id = ?", (status, pedido_id))
 
 
-def resumo_vendas(conexao):
-    """Totais do relatório numa consulta só."""
-    linha = conexao.execute(
+def resumo_vendas(db):
+    row = db.execute(
         """
         SELECT COUNT(*) AS total_pedidos,
                SUM(total) AS faturamento,
-               COALESCE(SUM(status = 'pendente'), 0) AS pendentes,
-               COALESCE(SUM(status = 'aprovado'), 0) AS aprovados,
-               COALESCE(SUM(status = 'cancelado'), 0) AS cancelados
+               COUNT(CASE WHEN status = ? THEN 1 END) AS pendentes,
+               COUNT(CASE WHEN status = ? THEN 1 END) AS aprovados,
+               COUNT(CASE WHEN status = ? THEN 1 END) AS cancelados
         FROM pedidos
-        """
+        """,
+        (STATUS_PENDENTE, STATUS_APROVADO, STATUS_CANCELADO),
     ).fetchone()
-    return dict(linha)
+    return dict(row)
 
 
-def contar(conexao):
-    return conexao.execute("SELECT COUNT(*) FROM pedidos").fetchone()[0]
+def contar(db):
+    return db.execute("SELECT COUNT(*) FROM pedidos").fetchone()[0]
