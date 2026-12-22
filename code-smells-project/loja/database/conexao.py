@@ -1,4 +1,3 @@
-"""Conexão SQLite por requisição e transações explícitas."""
 import sqlite3
 from contextlib import contextmanager
 
@@ -8,16 +7,17 @@ TIMEOUT_BLOQUEIO_SEGUNDOS = 10
 
 
 def abrir_conexao(caminho):
-    # isolation_level=None: cada comando avulso faz commit sozinho; operações
-    # de várias etapas usam transacao().
+    # isolation_level=None: cada comando solto é confirmado na hora e
+    # operações de várias etapas usam transacao() de forma explícita.
     conexao = sqlite3.connect(caminho, timeout=TIMEOUT_BLOQUEIO_SEGUNDOS, isolation_level=None)
     conexao.row_factory = sqlite3.Row
     return conexao
 
 
 def get_db():
+    """Conexão da requisição atual, fechada no teardown."""
     if "db" not in g:
-        g.db = abrir_conexao(current_app.config["DB_PATH"])
+        g.db = abrir_conexao(current_app.config["DATABASE_PATH"])
     return g.db
 
 
@@ -28,12 +28,12 @@ def fechar_db(_erro=None):
 
 
 @contextmanager
-def transacao(conexao, imediata=False):
-    """Tudo ou nada. imediata=True reserva a escrita já no início (leitura de estoque + baixa)."""
-    conexao.execute("BEGIN IMMEDIATE" if imediata else "BEGIN")
+def transacao(db):
+    """Tudo ou nada. BEGIN IMMEDIATE reserva a escrita antes das leituras de conferência."""
+    db.execute("BEGIN IMMEDIATE")
     try:
-        yield conexao
+        yield db
     except BaseException:
-        conexao.execute("ROLLBACK")
+        db.execute("ROLLBACK")
         raise
-    conexao.execute("COMMIT")
+    db.execute("COMMIT")

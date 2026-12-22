@@ -5,6 +5,7 @@ API_VERSION = '1.0'
 
 
 def health():
+    # horário local do servidor, como no contrato original
     return {'status': 'ok', 'timestamp': str(datetime.now())}
 
 

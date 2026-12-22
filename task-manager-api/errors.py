@@ -1,34 +1,36 @@
-"""Exceções de domínio. O tratador central (middlewares/error_handler.py) as traduz para HTTP."""
+"""Exceções da aplicação. O tratador central traduz cada uma para status HTTP."""
 
 
-class ApiError(Exception):
+class AppError(Exception):
     status_code = 500
 
-    def __init__(self, message, status_code=None):
+    def __init__(self, message):
         super().__init__(message)
         self.message = message
-        if status_code is not None:
-            self.status_code = status_code
 
     def to_dict(self):
         return {'error': self.message}
 
 
-class ValidationError(ApiError):
+class ValidationError(AppError):
     status_code = 400
 
 
-class AuthenticationError(ApiError):
+class AuthenticationError(AppError):
     status_code = 401
 
 
-class ForbiddenError(ApiError):
+class ForbiddenError(AppError):
     status_code = 403
 
 
-class NotFoundError(ApiError):
+class NotFoundError(AppError):
     status_code = 404
 
 
-class ConflictError(ApiError):
+class ConflictError(AppError):
     status_code = 409
+
+
+class PersistenceError(AppError):
+    status_code = 500

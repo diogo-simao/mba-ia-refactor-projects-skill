@@ -1,32 +1,31 @@
-"""Exceções de domínio. O tratador central (middlewares/tratador_erros.py) traduz para HTTP."""
+class ErroAplicacao(Exception):
+    """Erro previsto. O tratador central devolve {"erro": mensagem} com o status da classe."""
 
-
-class ErroApi(Exception):
-    status_code = 400
+    status_code = 500
 
     def __init__(self, mensagem, sucesso=None):
         super().__init__(mensagem)
         self.mensagem = mensagem
         self.sucesso = sucesso
 
-    def para_dict(self):
+    def to_dict(self):
         corpo = {"erro": self.mensagem}
         if self.sucesso is not None:
             corpo["sucesso"] = self.sucesso
         return corpo
 
 
-class ErroValidacao(ErroApi):
+class ErroValidacao(ErroAplicacao):
     status_code = 400
 
 
-class NaoAutenticado(ErroApi):
+class NaoAutenticado(ErroAplicacao):
     status_code = 401
 
 
-class AcessoNegado(ErroApi):
+class AcessoNegado(ErroAplicacao):
     status_code = 403
 
 
-class NaoEncontrado(ErroApi):
+class NaoEncontrado(ErroAplicacao):
     status_code = 404

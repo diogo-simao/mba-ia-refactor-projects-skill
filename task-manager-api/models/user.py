@@ -1,24 +1,24 @@
 import hashlib
-import hmac
-import re
+from hmac import compare_digest
 
+from sqlalchemy import func, select
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from database import PersistenceMixin, db
-from utils.time import utcnow
+from database import db
+from utils.dates import utc_now
 
-USER_ROLES = ('user', 'admin', 'manager')
+ADMIN_ROLE = 'admin'
 DEFAULT_ROLE = 'user'
-MIN_PASSWORD_LENGTH = 4
-EMAIL_PATTERN = re.compile(r'^[a-zA-Z0-9+_.-]+@[a-zA-Z0-9.-]+$')
-LEGACY_HASH_PATTERN = re.compile(r'^[0-9a-f]{32}$')
+VALID_ROLES = ('user', 'admin', 'manager')
+PASSWORD_MIN_LENGTH = 4
+MODERN_HASH_PREFIXES = ('scrypt:', 'pbkdf2:')
 
 
-def is_valid_email(email):
-    return isinstance(email, str) and EMAIL_PATTERN.match(email) is not None
+def _legacy_md5(password):
+    return hashlib.md5(password.encode()).hexdigest()
 
 
-class User(PersistenceMixin, db.Model):
+class User(db.Model):
     __tablename__ = 'users'
 
     id = db.Column(db.Integer, primary_key=True)
@@ -27,10 +27,9 @@ class User(PersistenceMixin, db.Model):
     password = db.Column(db.String(255), nullable=False)
     role = db.Column(db.String(50), default=DEFAULT_ROLE)
     active = db.Column(db.Boolean, default=True)
-    created_at = db.Column(db.DateTime, default=utcnow)
+    created_at = db.Column(db.DateTime, default=utc_now)
 
     def to_dict(self):
-        """Dados públicos do usuário. A senha (hash) nunca sai na resposta."""
         return {
             'id': self.id,
             'name': self.name,
@@ -40,35 +39,39 @@ class User(PersistenceMixin, db.Model):
             'created_at': str(self.created_at),
         }
 
-    # ---- senha
-
     def set_password(self, password):
         self.password = generate_password_hash(password)
 
-    def has_legacy_password(self):
-        return bool(self.password) and LEGACY_HASH_PATTERN.match(self.password) is not None
-
     def check_password(self, password):
-        """Confere a senha. Aceita o MD5 antigo, que deve ser regravado pelo chamador."""
         if self.has_legacy_password():
-            legacy = hashlib.md5(password.encode()).hexdigest()
-            return hmac.compare_digest(self.password, legacy)
+            return compare_digest(self.password.encode(), _legacy_md5(password).encode())
         return check_password_hash(self.password, password)
 
-    # ---- consultas
+    def has_legacy_password(self):
+        return not self.password.startswith(MODERN_HASH_PREFIXES)
+
+    def is_admin(self):
+        return self.role == ADMIN_ROLE
 
     @classmethod
     def find(cls, user_id):
         return db.session.get(cls, user_id)
 
     @classmethod
-    def find_by_email(cls, email):
-        return db.session.scalars(db.select(cls).where(cls.email == email)).first()
-
-    @classmethod
-    def list_all(cls):
-        return db.session.scalars(db.select(cls).order_by(cls.id)).all()
-
-    @classmethod
     def count(cls):
-        return db.session.scalar(db.select(db.func.count(cls.id)))
+        return db.session.scalar(select(func.count(cls.id)))
+
+    @classmethod
+    def find_by_email(cls, email):
+        return db.session.scalars(select(cls).where(cls.email == email)).first()
+
+    @classmethod
+    def all_with_task_count(cls):
+        from models.task import Task
+        stmt = (
+            select(cls, func.count(Task.id))
+            .outerjoin(Task, Task.user_id == cls.id)
+            .group_by(cls.id)
+            .order_by(cls.id)
+        )
+        return db.session.execute(stmt).all()

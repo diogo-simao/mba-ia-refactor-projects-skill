@@ -1,53 +1,65 @@
 # task-manager-api
 
-API de Task Manager em Python/Flask (tasks, usuários, categorias e relatórios), organizada em camadas MVC.
+API de Task Manager em Python/Flask (Flask-SQLAlchemy + SQLite), organizada em MVC: configuração, models, validadores, services, controllers, rotas e middlewares de autenticação e de erros.
 
 ## Como rodar
 
 ```bash
 pip install -r requirements.txt
-cp .env.example .env   # opcional: defina SECRET_KEY e o que mais precisar
+cp .env.example .env   # opcional: defina SECRET_KEY e as demais variáveis
 python seed.py
 python app.py
 ```
 
-A aplicação sobe em `http://localhost:5000`. O `seed.py` apaga e popula o banco SQLite (`instance/tasks.db`) com usuários, categorias e tasks de exemplo. **Rode-o antes do primeiro boot**, caso contrário os endpoints vão retornar listas vazias.
+A aplicação sobe em `http://localhost:5000` (`HOST`/`PORT` mudam o endereço). O `seed.py` recria o banco SQLite (`instance/tasks.db`) com usuários, categorias e tasks de exemplo: **rode-o antes do primeiro boot**, caso contrário os endpoints vão retornar listas vazias. Bancos criados pela versão anterior continuam funcionando, inclusive o login.
 
-Também funciona com `flask --app app run`, que usa a fábrica `create_app()`.
-
-## Configuração
-
-As variáveis estão em `.env.example`. Nenhuma é obrigatória:
+### Variáveis de ambiente
 
 | Variável | Padrão | Uso |
 |---|---|---|
-| `SECRET_KEY` | aleatória a cada início | Assina o token de login |
+| `SECRET_KEY` | aleatória a cada início | Assina os tokens de login. Sem ela, os tokens deixam de valer no restart |
+| `TOKEN_TTL_SECONDS` | `3600` | Validade do token |
 | `DATABASE_URL` | `sqlite:///tasks.db` | Banco de dados |
-| `HOST` / `PORT` | `0.0.0.0` / `5000` | Endereço do servidor |
-| `FLASK_DEBUG` | `false` | Modo debug (só em desenvolvimento) |
 | `CORS_ORIGINS` | `*` | Origens liberadas, separadas por vírgula |
-| `TOKEN_TTL_SECONDS` | `3600` | Validade gravada no token |
-| `LOG_LEVEL` | `INFO` | Nível de log |
+| `HOST` / `PORT` | `0.0.0.0` / `5000` | Endereço do servidor |
+| `FLASK_DEBUG` | `false` | Liga o modo debug (só em desenvolvimento local) |
+| `LOG_LEVEL` | `INFO` | Nível do log |
+
+## Autenticação
+
+1. Faça login e pegue o `token`:
+
+   ```bash
+   curl -s -X POST localhost:5000/login -H 'Content-Type: application/json' \
+        -d '{"email": "joao@email.com", "password": "1234"}'
+   ```
+
+   O seed cria `joao@email.com` (admin), `maria@email.com` (user) e `pedro@email.com` (manager). As senhas estão em `seed.py` e servem só para desenvolvimento.
+
+2. Envie o token nas rotas protegidas: `Authorization: Bearer <token>`.
+
+Sem token, ou com token inválido ou vencido, a resposta é `401 {"error": "Token inválido"}`. Sem permissão, é `403 {"error": "Acesso negado"}`. O papel é lido do banco a cada requisição, então um usuário desativado perde o acesso na hora.
+
+| Acesso | Endpoints |
+|---|---|
+| Público | `GET /health`, `GET /`, `POST /login`, `POST /users` (só papel `user`; outro papel exige token de admin), `GET /categories` |
+| Usuário autenticado | `GET /tasks`, `GET /tasks/<id>`, `GET /tasks/search`, `GET /tasks/stats`, `POST /tasks`, `GET /users/<id>/tasks` |
+| Dono ou admin | `PUT`/`DELETE /tasks/<id>` (dono = `user_id` da task), `GET`/`PUT`/`DELETE /users/<id>`, `GET /reports/user/<id>` |
+| Administrador | `GET /users`, `GET /reports/summary`, `POST`/`PUT`/`DELETE /categories`, troca de `role` em `PUT /users/<id>` |
 
 ## Estrutura
 
 ```
-app.py            ponto de entrada: create_app() monta as peças e inicia o servidor
-config.py         configuração lida do ambiente
-database.py       instância do SQLAlchemy e gravação com rollback
-errors.py         exceções de domínio (400, 401, 403, 404, 409, 500)
-middlewares/      tratador central de erros
-models/           entidades, regras próprias e consultas (Task, User, Category)
-validators/       validação dos corpos e parâmetros, com as mensagens da API
-services/         regras que cruzam entidades: tasks, usuários, login, categorias, relatórios
-controllers/      leem a requisição, chamam o service e montam a resposta
-routes/           blueprints: só ligam método e caminho ao controller
-utils/            data UTC e cálculo de percentual
-seed.py           carga inicial
+app.py           ponto de entrada: create_app() e servidor
+config.py        configuração lida do ambiente
+database.py      instância do SQLAlchemy e gravação com rollback
+errors.py        exceções da aplicação (400, 401, 403, 404, 409, 500)
+models/          entidades, regras próprias e consultas
+validators/      validação de entrada (mesma regra para criar e atualizar)
+services/        regras de negócio, login e relatórios
+controllers/     leem a requisição e montam a resposta
+routes/          blueprints: método, caminho e nível de acesso
+middlewares/     autenticação e tratador central de erros
+utils/dates.py   data UTC e conversão de datas
+seed.py          carga inicial
 ```
-
-## Segurança
-
-- As senhas são gravadas com `werkzeug.security` (scrypt). Usuários de bancos antigos, com hash MD5, entram normalmente e têm o hash regravado no primeiro login.
-- O `token` devolvido por `POST /login` é assinado com `SECRET_KEY`. **Nenhuma rota exige o token ainda.**
-- A chave e a senha SMTP que ficavam no código continuam no histórico do git e devem ser trocadas.

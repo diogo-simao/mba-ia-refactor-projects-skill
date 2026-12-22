@@ -1,14 +1,17 @@
-from flask import jsonify
+from flask import g, jsonify, request
 
-from loja.controllers.requisicao import ler_corpo_json
 from loja.database.conexao import get_db
-from loja.erros import ErroValidacao
+from loja.erros import AcessoNegado
 from loja.models import pedido as pedido_model
-from loja.services import pedido_service
+from loja.models.usuario import TIPO_ADMIN
+from loja.services import pedido_service, relatorio_service
+from loja.validacao import validar_pedido, validar_status
 
 
 def criar_pedido():
-    usuario_id, itens = pedido_service.validar_pedido(ler_corpo_json())
+    usuario_id, itens = validar_pedido(request.get_json(silent=True))
+    if usuario_id != g.usuario["id"] and g.usuario["tipo"] != TIPO_ADMIN:
+        raise AcessoNegado("Acesso negado")
     resultado = pedido_service.criar_pedido(get_db(), usuario_id, itens)
     return jsonify({"dados": resultado, "sucesso": True, "mensagem": "Pedido criado com sucesso"}), 201
 
@@ -22,8 +25,10 @@ def listar_todos_pedidos():
 
 
 def atualizar_status_pedido(pedido_id):
-    dados = ler_corpo_json()
-    if dados is None:
-        raise ErroValidacao("Dados inválidos")
-    pedido_service.atualizar_status(get_db(), pedido_id, dados.get("status", ""))
+    status = validar_status(request.get_json(silent=True))
+    pedido_service.atualizar_status(get_db(), pedido_id, status)
     return jsonify({"sucesso": True, "mensagem": "Status atualizado"}), 200
+
+
+def relatorio_vendas():
+    return jsonify({"dados": relatorio_service.relatorio_vendas(get_db()), "sucesso": True}), 200

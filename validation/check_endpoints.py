@@ -4,6 +4,11 @@
   python3 validation/check_endpoints.py compare 1   # compara com a gravação
 
 Rode sempre contra um container recém-criado: os cenários gravam dados.
+
+Toda chamada leva a credencial de administrador (Bearer do login e X-Admin-Token).
+O código original ignora esses cabeçalhos, então a comparação mostra se, com a
+credencial certa, a versão refatorada responde como antes. A recusa sem credencial
+é conferida por validation/check_access.py.
 """
 import json
 import os
@@ -153,27 +158,77 @@ def normalize(value):
     return json.loads(re.sub(r'"days_overdue": \d{4,}', '"days_overdue": "<muitos dias>"', text))
 
 
-def run(project):
-    base = f"http://127.0.0.1:{PORTS[project]}"
+# Antes dos cenários: login do administrador. No projeto 3, o roteiro apaga o usuário 1
+# (único admin do seed), então um admin só da validação é criado no começo, nas duas versões.
+SETUP = {
+    "1": [("login", "/login", {"email": "admin@loja.com", "senha": "admin123"})],
+    "2": [],
+    "3": [
+        ("login", "/login", {"email": "joao@email.com", "password": "1234"}),
+        ("call", "/users", {"name": "Validador", "email": "validador@email.com", "password": "valida1", "role": "admin"}),
+        ("login", "/login", {"email": "validador@email.com", "password": "valida1"}),
+    ],
+}
+
+
+def find_token(value):
+    if isinstance(value, dict):
+        token = value.get("token")
+        if isinstance(token, str) and not token.startswith("fake-jwt"):
+            return token
+        return next((t for t in map(find_token, value.values()) if t), None)
+    return None
+
+
+def admin_headers(base, project):
+    headers = dict(ADMIN)
+    for kind, path, body in SETUP[project]:
+        status, out = request(base, "POST", path, body, headers)
+        if kind == "login":
+            token = find_token(out)
+            if token:
+                headers["Authorization"] = f"Bearer {token}"
+            elif status != 200:
+                sys.exit(f"login de {body['email']} falhou: {status} {out}")
+        elif status not in (200, 201):
+            sys.exit(f"preparação {path} falhou: {status} {out}")
+    return headers
+
+
+def wait_until_up(base, project):
     for _ in range(120):
         try:
             request(base, "GET", HEALTH[project], None)
-            break
+            return
         except OSError:
             time.sleep(1)
-    else:
-        sys.exit("a aplicação não subiu em 120s")
+    sys.exit("a aplicação não subiu em 120s")
+
+
+def run(project):
+    base = f"http://127.0.0.1:{PORTS[project]}"
+    wait_until_up(base, project)
+    auth = admin_headers(base, project)
     results = []
     for method, path, body, *rest in SCENARIOS[project]:
         headers = rest[0] if rest else None
         try:
-            status, out = request(base, method, path, body, headers)
+            status, out = request(base, method, path, body, auth)
         except OSError:
             status, out = 0, "conexão derrubada: o processo caiu"
         shown = body if body != RAW else "<json inválido>"
         results.append({"request": f"{method} {path}", "admin": bool(headers), "body": shown,
                         "status": status, "response": normalize(out)})
     return results
+
+
+def canonical(value):
+    """Relatório financeiro do projeto 2: o original devolve cursos e alunos em ordem aleatória
+    (consultas paralelas do sqlite3), então a comparação ordena os dois lados."""
+    if isinstance(value, list) and value and all(isinstance(v, dict) and "course" in v for v in value):
+        return sorted(({**v, "students": sorted(v.get("students") or [], key=json.dumps)} for v in value),
+                      key=lambda v: v["course"])
+    return value
 
 
 def diff(a, b, where=""):
@@ -205,7 +260,7 @@ def main():
     assert len(baseline) == len(current), "cenários mudaram: grave a linha de base de novo"
     same = 0
     for n, (old, new) in enumerate(zip(baseline, current), 1):
-        changes = diff(old["response"], new["response"])
+        changes = diff(canonical(old["response"]), canonical(new["response"]))
         if old["status"] != new["status"]:
             changes.insert(0, f"status {old['status']} -> {new['status']}")
         if not changes:

@@ -1,17 +1,21 @@
-const util = require('node:util');
-
-const LEVELS = { error: 0, warn: 1, info: 2, debug: 3 };
+const LEVELS = { debug: 10, info: 20, warn: 30, error: 40 };
 
 function createLogger(level = 'info') {
-    const maxLevel = LEVELS[level] ?? LEVELS.info;
+    const threshold = LEVELS[level] ?? LEVELS.info;
 
-    const write = (name) => (...args) => {
-        if (LEVELS[name] > maxLevel) return;
-        const line = `[${new Date().toISOString()}] ${name.toUpperCase()} ${util.format(...args)}\n`;
-        (LEVELS[name] <= LEVELS.warn ? process.stderr : process.stdout).write(line);
+    const write = (name, stream) => (message, detail) => {
+        if (LEVELS[name] < threshold) return;
+        const line = `[${new Date().toISOString()}] ${name.toUpperCase()} ${message}`;
+        if (detail === undefined) stream(line);
+        else stream(line, detail instanceof Error ? detail.stack : detail);
     };
 
-    return { error: write('error'), warn: write('warn'), info: write('info'), debug: write('debug') };
+    return {
+        debug: write('debug', console.log),
+        info: write('info', console.log),
+        warn: write('warn', console.warn),
+        error: write('error', console.error),
+    };
 }
 
 module.exports = { createLogger };

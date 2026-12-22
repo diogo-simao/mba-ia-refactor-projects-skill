@@ -1,14 +1,15 @@
 const express = require('express');
+const { createAuthRoutes } = require('./authRoutes');
 const { createCheckoutRoutes } = require('./checkoutRoutes');
 const { createAdminRoutes } = require('./adminRoutes');
 const { createUserRoutes } = require('./userRoutes');
 
-/** Todas as rotas da API, sob o prefixo /api. */
-function createApiRoutes(controllers, { adminToken }) {
+function createRoutes({ controllers, auth }) {
     return express.Router()
-        .use(createCheckoutRoutes(controllers.checkout))
-        .use(createAdminRoutes(controllers.financialReport, { adminToken }))
-        .use(createUserRoutes(controllers.user));
+        .use(createAuthRoutes({ controller: controllers.auth }))
+        .use(createCheckoutRoutes({ controller: controllers.checkout, auth }))
+        .use(createAdminRoutes({ controller: controllers.financialReport, auth }))
+        .use(createUserRoutes({ controller: controllers.user, auth }));
 }
 
-module.exports = { createApiRoutes };
+module.exports = { createRoutes };

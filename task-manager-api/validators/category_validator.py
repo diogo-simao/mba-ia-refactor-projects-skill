@@ -1,44 +1,36 @@
-"""Validação dos dados de categoria, com as mensagens da API."""
 from errors import ValidationError
 from models.category import DEFAULT_COLOR
-from validators.common import INVALID_DATA, changes_from, is_container, require_object
+from validators.common import INVALID_DATA, is_plain_value, require_payload
 
 NAME_REQUIRED = 'Nome é obrigatório'
 
 
-def _check_name(name):
-    if name is None or is_container(name):
-        raise ValidationError(NAME_REQUIRED)
-    return name
-
-
-def _check_text(value):
-    if is_container(value):
+def _plain(value):
+    if not is_plain_value(value):
         raise ValidationError(INVALID_DATA)
     return value
 
 
-def validate_new_category(data):
-    data = require_object(data)
+def validate_create(data):
+    require_payload(data)
     name = data.get('name')
-    if not name:
+    if not name or not isinstance(name, str):
         raise ValidationError(NAME_REQUIRED)
     return {
-        'name': _check_name(name),
-        'description': _check_text(data.get('description', '')),
-        'color': _check_text(data.get('color', DEFAULT_COLOR)),
+        'name': name,
+        'description': _plain(data.get('description', '')),
+        'color': _plain(data.get('color', DEFAULT_COLOR)),
     }
 
 
-def validate_category_changes(data):
-    if data is None:
-        raise ValidationError(INVALID_DATA)
-    data = changes_from(data, allow_empty=True)
-    fields = {}
+def validate_update(data):
+    require_payload(data, allow_empty=True)
+    values = {}
     if 'name' in data:
-        fields['name'] = _check_name(data['name'])
-    if 'description' in data:
-        fields['description'] = _check_text(data['description'])
-    if 'color' in data:
-        fields['color'] = _check_text(data['color'])
-    return fields
+        if not data['name'] or not isinstance(data['name'], str):
+            raise ValidationError(NAME_REQUIRED)
+        values['name'] = data['name']
+    for field in ('description', 'color'):
+        if field in data:
+            values[field] = _plain(data[field])
+    return values

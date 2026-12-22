@@ -1,21 +1,28 @@
-const crypto = require('node:crypto');
+const { randomBytes, scrypt, timingSafeEqual } = require('node:crypto');
 const { promisify } = require('node:util');
 
-const scrypt = promisify(crypto.scrypt);
+const scryptAsync = promisify(scrypt);
 const SALT_BYTES = 16;
-const KEY_LENGTH = 64;
-const RANDOM_SECRET_BYTES = 32;
+const KEY_BYTES = 64;
+const PREFIX = 'scrypt';
 
-/** Gera "scrypt$<salt>$<hash>" a partir de uma string ou Buffer. */
-async function hashPassword(secret) {
-    const salt = crypto.randomBytes(SALT_BYTES);
-    const key = await scrypt(secret, salt, KEY_LENGTH);
-    return `scrypt$${salt.toString('hex')}$${key.toString('hex')}`;
+async function hashPassword(password) {
+    const salt = randomBytes(SALT_BYTES);
+    const key = await scryptAsync(password, salt, KEY_BYTES);
+    return `${PREFIX}$${salt.toString('base64')}$${key.toString('base64')}`;
 }
 
-/** Valor aleatório para contas criadas sem senha: ninguém conhece a senha resultante. */
-function randomSecret() {
-    return crypto.randomBytes(RANDOM_SECRET_BYTES).toString('hex');
+// Conta criada sem senha: grava o hash de um valor aleatório, que ninguém conhece.
+function hashUnusablePassword() {
+    return hashPassword(randomBytes(32).toString('base64'));
 }
 
-module.exports = { hashPassword, randomSecret };
+async function verifyPassword(password, stored) {
+    const [prefix, saltText, keyText] = String(stored || '').split('$');
+    if (prefix !== PREFIX || !saltText || !keyText) return false;
+    const expected = Buffer.from(keyText, 'base64');
+    const actual = await scryptAsync(password, Buffer.from(saltText, 'base64'), expected.length);
+    return timingSafeEqual(actual, expected);
+}
+
+module.exports = { hashPassword, hashUnusablePassword, verifyPassword };

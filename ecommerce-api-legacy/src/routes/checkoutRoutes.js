@@ -1,8 +1,10 @@
 const express = require('express');
 const { asyncHandler } = require('../middlewares/asyncHandler');
 
-function createCheckoutRoutes(controller) {
-    return express.Router().post('/checkout', asyncHandler(controller.create));
+// E-mail novo: público. E-mail já cadastrado: dono (Bearer) ou administrador, conferido no service.
+function createCheckoutRoutes({ controller, auth }) {
+    return express.Router()
+        .post('/checkout', auth.identify, asyncHandler(controller.checkout));
 }
 
 module.exports = { createCheckoutRoutes };

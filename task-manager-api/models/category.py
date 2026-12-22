@@ -1,17 +1,19 @@
-from database import PersistenceMixin, db
-from utils.time import utcnow
+from sqlalchemy import func, select
+
+from database import db
+from utils.dates import utc_now
 
 DEFAULT_COLOR = '#000000'
 
 
-class Category(PersistenceMixin, db.Model):
+class Category(db.Model):
     __tablename__ = 'categories'
 
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
     description = db.Column(db.String(300), nullable=True)
     color = db.Column(db.String(7), default=DEFAULT_COLOR)
-    created_at = db.Column(db.DateTime, default=utcnow)
+    created_at = db.Column(db.DateTime, default=utc_now)
 
     def to_dict(self):
         return {
@@ -27,9 +29,16 @@ class Category(PersistenceMixin, db.Model):
         return db.session.get(cls, category_id)
 
     @classmethod
-    def list_all(cls):
-        return db.session.scalars(db.select(cls).order_by(cls.id)).all()
+    def count(cls):
+        return db.session.scalar(select(func.count(cls.id)))
 
     @classmethod
-    def count(cls):
-        return db.session.scalar(db.select(db.func.count(cls.id)))
+    def all_with_task_count(cls):
+        from models.task import Task
+        stmt = (
+            select(cls, func.count(Task.id))
+            .outerjoin(Task, Task.category_id == cls.id)
+            .group_by(cls.id)
+            .order_by(cls.id)
+        )
+        return db.session.execute(stmt).all()

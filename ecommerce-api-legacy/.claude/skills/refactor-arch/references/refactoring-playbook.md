@@ -144,35 +144,171 @@ logger.info("pagando com cartão final %s", card_number[-4:])
 
 Remova o campo inteiro da resposta em vez de mandar vazio ou mascarado. Registre a remoção nas mudanças de comportamento.
 
-## RP-06: proteger rotas perigosas sem apagar o endpoint
-Resolve AP-06 e AP-07.
+## RP-06: controlar o acesso às rotas sem apagar o endpoint
+Resolve AP-06 e AP-07. A ideia é responder duas perguntas em toda rota protegida: **quem é** (token assinado, 401) e **o que pode** (papel ou dono, 403).
+
+### 1. Classifique cada endpoint do inventário
+
+| Nível | Quando | Exemplos |
+|---|---|---|
+| Público | Leitura de catálogo, saúde, login e cadastro do próprio usuário | `GET /books`, `GET /health`, `POST /login`, `POST /members` |
+| Usuário autenticado | Cria algo em nome de quem chama ou lê dados do próprio usuário | `POST /loans`, `GET /members/me` |
+| Dono ou administrador | Lê, altera ou apaga um registro de uma pessoa | `GET/PUT/DELETE /members/<id>`, `GET /members/<id>/loans` |
+| Administrador | Altera o catálogo, lista dados pessoais de todos, relatório financeiro, operação em massa, troca de papel | `POST /books`, `GET /members`, `GET /reports/fines`, `/admin/*` |
+
+Não feche rota pública de catálogo nem o cadastro só por fechar. Mostre a classificação na tabela "Proposed Behavior Changes", porque é ela que a pessoa aprova.
+
+### 2. Emita um token de verdade no login
+
+```python
+# antes
+@app.post('/login')
+def login():
+    member = Member.query.filter_by(email=request.json['email']).first()
+    if member and member.password == request.json['password']:
+        return {'token': f'token-{member.id}'}          # previsível e nunca conferido
+    return {'error': 'Credenciais inválidas'}, 401
+```
+
+```python
+# depois: services/auth_service.py (itsdangerous já vem com o Flask)
+from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
+
+class AuthService:
+    def __init__(self, secret_key, ttl_seconds):
+        self._signer = URLSafeTimedSerializer(secret_key, salt='auth-token')
+        self._ttl = ttl_seconds
+
+    def issue_token(self, member):
+        return self._signer.dumps({'member_id': member.id})
+
+    def member_from_token(self, token):
+        try:
+            data = self._signer.loads(token, max_age=self._ttl)
+        except (BadSignature, SignatureExpired):
+            raise AuthenticationError('Token inválido')
+        member = Member.find(data['member_id'])
+        if member is None or not member.active:
+            raise AuthenticationError('Token inválido')
+        return member                                  # papel lido do banco, nunca do token
+```
+
+- Mantenha o nome do campo que o login já devolvia (`token`). Se o projeto não tem login, crie `POST /login` com e-mail e senha, conferindo o hash (RP-04).
+- A chave vem da configuração (RP-03). Sem chave definida, gere uma aleatória e avise no log que os tokens caem no restart.
+
+### 3. Confira o token e o papel num middleware
 
 ```javascript
 // antes
-app.post('/admin/wipe', (req, res) => { db.run('DELETE FROM books'); res.json({ ok: true }); });
+router.delete('/members/:id', controller.remove);       // qualquer um apaga qualquer membro
+router.get('/reports/fines', controller.fines);
 ```
 
 ```javascript
-// depois: middlewares/requireAdmin.js
-const { createHash, timingSafeEqual } = require('node:crypto');
-const digest = (value) => createHash('sha256').update(value).digest();
+// depois: middlewares/auth.js (node:crypto, sem dependência nova)
+const { createHmac, timingSafeEqual } = require('node:crypto');
 
-const requireAdmin = (adminToken) => (req, res, next) => {
-  const received = req.get('X-Admin-Token') || '';
-  if (!adminToken || !timingSafeEqual(digest(received), digest(adminToken))) {
-    return res.status(403).json({ error: 'Acesso negado' });
-  }
-  next();
-};
+function createAuth({ secret, ttlSeconds, memberModel }) {
+  const sign = (payload) => createHmac('sha256', secret).update(payload).digest('base64url');
 
-router.post('/admin/wipe', requireAdmin(settings.adminToken), controller.wipe);
+  const issueToken = (member) => {
+    const payload = Buffer.from(JSON.stringify({ id: member.id, exp: Date.now() + ttlSeconds * 1000 })).toString('base64url');
+    return `${payload}.${sign(payload)}`;
+  };
+
+  const authenticate = async (req, res, next) => {
+    const [scheme, token] = (req.get('Authorization') || '').split(' ');
+    const [payload, signature = ''] = (token || '').split('.');
+    const expected = payload ? sign(payload) : '';
+    if (scheme !== 'Bearer' || !payload || signature.length !== expected.length
+        || !timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) {
+      return next(new AuthenticationError('Token inválido'));            // 401
+    }
+    const { id, exp } = JSON.parse(Buffer.from(payload, 'base64url').toString());
+    if (exp < Date.now()) return next(new AuthenticationError('Token inválido'));
+    req.member = await memberModel.findById(id);
+    return req.member ? next() : next(new AuthenticationError('Token inválido'));
+  };
+
+  const requireRole = (...roles) => (req, res, next) =>
+    roles.includes(req.member.role) ? next() : next(new ForbiddenError('Acesso negado')); // 403
+
+  const requireSelfOrRole = (...roles) => (req, res, next) =>
+    String(req.member.id) === req.params.id || roles.includes(req.member.role)
+      ? next() : next(new ForbiddenError('Acesso negado'));
+
+  return { issueToken, authenticate, requireRole, requireSelfOrRole };
+}
+
+router.delete('/members/:id', auth.authenticate, auth.requireSelfOrRole('admin'), controller.remove);
+router.get('/reports/fines', auth.authenticate, auth.requireRole('admin'), controller.fines);
 ```
 
-- A rota continua existindo e, com a credencial, responde como antes. Sem credencial configurada, fica bloqueada. O nome padrão é variável `ADMIN_TOKEN` e cabeçalho `X-Admin-Token`.
-- **O que proteger:** rotas administrativas, destrutivas do banco inteiro ou que executam comando recebido.
-- **O que não proteger por conta própria:** rotas comuns que hoje são abertas e usadas pelos clientes. Fechar todas quebraria o contrato. Registre como pendência e recomende o desenho de autenticação.
+```python
+# depois, a mesma ideia em Flask: middlewares/auth.py
+from functools import wraps
+from flask import current_app, g, request
+
+def require_auth(*roles, owner_param=None):
+    def decorator(view):
+        @wraps(view)
+        def wrapper(*args, **kwargs):
+            scheme, _, token = request.headers.get('Authorization', '').partition(' ')
+            if scheme != 'Bearer' or not token:
+                raise AuthenticationError('Token inválido')                 # 401
+            g.member = current_app.extensions['auth'].member_from_token(token)
+            is_owner = owner_param is not None and kwargs.get(owner_param) == g.member.id
+            if roles and g.member.role not in roles and not is_owner:
+                raise ForbiddenError('Acesso negado')                       # 403
+            return view(*args, **kwargs)
+        return wrapper
+    return decorator
+
+bp.add_url_rule('/members/<int:member_id>', view_func=require_auth('admin', owner_param='member_id')(controller.update), methods=['PUT'])
+```
+
+### 4. O cadastro não escolhe o próprio papel
+
+```python
+# antes
+member = Member(name=data['name'], email=data['email'], role=data.get('role', 'reader'))
+```
+
+```python
+# depois: services/member_service.py
+def create_member(data, requester=None):
+    role = data.get('role', DEFAULT_ROLE)
+    if role != DEFAULT_ROLE and (requester is None or requester.role != ADMIN_ROLE):
+        raise ForbiddenError('Somente administradores definem o papel')     # 403
+    ...
+
+def update_member(member, data, requester):
+    if 'role' in data and requester.role != ADMIN_ROLE:
+        raise ForbiddenError('Somente administradores definem o papel')
+```
+
+O controller lê o token de forma opcional no cadastro público: sem token, só o papel padrão; com token de administrador, qualquer papel válido.
+
+### 5. Credencial de serviço quando não há papel
+
+Se o projeto não tem usuários com papel, proteja as rotas de administrador com `X-Admin-Token` comparado em tempo constante com `ADMIN_TOKEN` (403). Sem `ADMIN_TOKEN` definido, a rota fica bloqueada.
+
+```javascript
+const requireAdminToken = (adminToken) => (req, res, next) => {
+  const digest = (value) => createHash('sha256').update(value).digest();
+  const received = req.get('X-Admin-Token') || '';
+  return adminToken && timingSafeEqual(digest(received), digest(adminToken))
+    ? next() : next(new ForbiddenError('Acesso negado'));
+};
+```
+
+### Cuidados
+
+- 401 é "não sei quem é você"; 403 é "sei, mas você não pode". Use o formato de erro do projeto nos dois.
+- Leia o papel do banco a cada requisição. Um usuário rebaixado ou inativo perde o acesso na hora.
+- Garanta um administrador para começar: o seed ou um usuário existente com papel de administrador. Diga no README como obter o primeiro token.
 - Rota que executa SQL recebido: mesmo protegida, registre que a recomendação é removê-la.
-- Token falso: emita um token assinado com a chave da aplicação, com prazo de validade, usando biblioteca que já esteja nas dependências (no Flask, `itsdangerous`). Mantenha o nome do campo. Se nenhuma rota conferir o token, diga isso nas pendências.
+- Atualize o README e o arquivo de exemplos de requisição (`.http`, coleção) com o login e o cabeçalho `Authorization`.
 
 ## RP-07: tirar a regra de negócio da rota
 Resolve AP-08.

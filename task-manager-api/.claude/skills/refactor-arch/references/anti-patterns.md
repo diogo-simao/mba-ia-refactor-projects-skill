@@ -70,6 +70,7 @@ A severidade indicada em cada item é o padrão. Suba ou desça um nível quando
 ### AP-07: Autenticação falsa ou ausente
 - **Sinais:** token previsível ou fixo (`"token-" + id`); token emitido e nunca conferido; rota que altera ou apaga dados de outros sem identificar o autor; cadastro público que aceita o próprio papel ou perfil (`role`, `is_admin`); relatório financeiro ou dados pessoais abertos.
 - **Severidade:** CRITICAL quando o sistema finge autenticar, porque quem usa acredita estar protegido.
+- **Correção:** aplique o RP-06 na Fase 3. Trocar o token falso por um assinado não basta: o finding só está resolvido quando as rotas protegidas conferem o token e o papel.
 
 ### AP-08: Regra de negócio no lugar errado
 - **Sinais:** rota ou controller com cálculo, desconto, estoque, estatística ou chamada a serviço externo; função de acesso a dados que decide desconto, status ou notificação; handler com mais de 40 linhas.
